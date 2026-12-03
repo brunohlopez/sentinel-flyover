@@ -1,5 +1,9 @@
 # Sentinel Flyover
 
+**[Live demo → brunohlopez.github.io/sentinel-flyover](https://brunohlopez.github.io/sentinel-flyover/)**
+
+![Sentinel-2 flyover over forest and river](docs/demo.gif)
+
 A continuous, full-screen flyover of **live Sentinel-2 L2A imagery**, streamed straight from the open archive into the browser. No server, no API keys, no build step: open `index.html` and it starts flying.
 
 Each leg of the flight picks a recent, low-cloud scene, reads the raw band GeoTIFFs on the fly, composites them client-side, and pans across the ground at a steady speed. When a strip runs out it either continues into the neighbouring tile or jumps to somewhere new on Earth, cross-fading between scenes so the motion never stops.
@@ -21,12 +25,12 @@ Each leg of the flight picks a recent, low-cloud scene, reads the raw band GeoTI
 It is a static page. Serve the folder with any web server:
 
 ```bash
-cd geospatial/multispectral
+cd sentinel-flyover
 python -m http.server 8000
 # open http://localhost:8000
 ```
 
-Or publish it with **GitHub Pages** and open `.../geospatial/multispectral/`.
+Or open the hosted copy on GitHub Pages: <https://brunohlopez.github.io/sentinel-flyover/>.
 
 Start at a specific spot by adding coordinates to the URL hash, e.g. `index.html#36.1,-112.1`.
 
@@ -49,7 +53,7 @@ Settings (speed, detail, brightness, view) are remembered in the browser between
 ## How it works
 
 ```
-multispectral/
+sentinel-flyover/
 ├── index.html   # page structure: stage, HUD, record panel, place picker
 ├── styles.css   # layout and theme
 └── app.js       # everything else
@@ -77,4 +81,9 @@ Best in a current Chromium browser (Chrome, Edge). MP4 recording needs WebCodecs
 - Libraries: [OpenLayers](https://openlayers.org/), [geotiff.js](https://geotiffjs.github.io/), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [gifenc](https://github.com/mattdesl/gifenc), [world-atlas](https://github.com/topojson/world-atlas).
 - Geocoding: [Photon](https://photon.komoot.io) by Komoot, OpenStreetMap data.
 
-The previous Python/Streamlit version of this project (spectral analysis, wildfire dNBR and drift mode) is in this folder's git history.
+The previous Python/Streamlit version of this project (spectral analysis, wildfire dNBR and drift mode) is in this repo's git history.
+
+## Related
+
+- [aviris-hyperspectral](https://github.com/brunohlopez/aviris-hyperspectral): the same kind of exploration with ~422-band airborne hyperspectral data
+- [landcover-timeseries](https://github.com/brunohlopez/landcover-timeseries): Dynamic World land-cover change through time with Earth Engine
