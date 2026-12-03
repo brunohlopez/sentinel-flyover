@@ -20,6 +20,13 @@ const CFG = {
   muxerLib: 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs',
   gifLib: 'https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js',
   photon: 'https://photon.komoot.io',
+  // OpenStreetMap as rendered by EOX, drawn over the live imagery only (never into clips)
+  overlays: {
+    labels: { url: 'https://tiles.maps.eox.at/wmts/1.0.0/overlay_bright_3857/default/g/{z}/{y}/{x}.png', opacity: 0.9 },
+    map:    { url: 'https://tiles.maps.eox.at/wmts/1.0.0/osm_3857/default/g/{z}/{y}/{x}.jpg', opacity: 0.45 },
+  },
+  endCardS: 2.2,                       // seconds of closing title card on clips that ask for one
+  bestCloud: 5,                        // Best clip: the most cloud a pass may have, in percent
 };
 
 /* The twelve MSI bands delivered in L2A (B10, the cirrus band, is dropped by Sen2Cor). */
@@ -247,9 +254,12 @@ if (!window.ol || !window.GeoTIFF) {
 }
 
 /* ================= settings ================= */
-const P = { playing: true, speedIdx: 2, resIdx: 2, gain: 0, modeId: 'true', cycle: false, after: 'next' };
+const P = { playing: true, speedIdx: 2, resIdx: 2, gain: 0, modeId: 'true', cycle: false, after: 'next', ov: 'off', ovOp: null };
 try { Object.assign(P, JSON.parse(localStorage.getItem('sentinel-flyover') || '{}'), { playing: true }); } catch (e) { /* storage may be unavailable */ }
 if (!MODE[P.modeId]) P.modeId = 'true';
+if (!CFG.overlays[P.ov]) P.ov = 'off';
+P.ovOp = Object.assign({ labels: CFG.overlays.labels.opacity, map: CFG.overlays.map.opacity }, P.ovOp);
+for (const k of ['labels', 'map']) P.ovOp[k] = clamp(+P.ovOp[k] || 0.5, 0.1, 1);
 P.speedIdx = clamp(P.speedIdx | 0, 0, CFG.speeds.length - 1); P.resIdx = clamp(P.resIdx | 0, 0, CFG.resolutions.length - 1); P.gain = clamp(P.gain | 0, -6, 6);
 const save = () => { try { localStorage.setItem('sentinel-flyover', JSON.stringify(P)); } catch (e) { /* fine */ } };
 const RES = () => CFG.resolutions[P.resIdx];
@@ -487,7 +497,11 @@ function legPos(leg, s) {
 function makeSlot(id) {
   const el = document.getElementById(id);
   const map = new ol.Map({ target: el.firstElementChild, controls: [], interactions: [], layers: [], view: new ol.View({ center: [0, 0], zoom: 1 }) });
-  return { el, map, layer: null, scene: null, legIdx: 0, leg: null, s: 0, modeId: null, st: null, gen: 0, zoom: null, intro: false };
+  /* The street-map overlay lives on the slot's own map, above the imagery, so it crossfades with it. */
+  const overlay = new ol.layer.Tile({ zIndex: 5, visible: false });
+  overlay.set('keep', true);
+  map.addLayer(overlay);
+  return { el, map, overlay, ovSrc: {}, layer: null, scene: null, legIdx: 0, leg: null, s: 0, modeId: null, st: null, gen: 0, zoom: null, intro: false };
 }
 const slots = [makeSlot('slot-a'), makeSlot('slot-b')];
 let act = 0;
@@ -579,7 +593,7 @@ async function dressSlot(slot) {
 }
 function clearSlot(slot) {
   slot.gen++;
-  for (const l of slot.map.getLayers().getArray().slice()) dropLayer(slot, l);
+  for (const l of slot.map.getLayers().getArray().slice()) if (!l.get('keep')) dropLayer(slot, l);
   const scene = slot.scene;
   slot.layer = null; slot.scene = null; slot.leg = null; slot.zoom = null;
   if (scene && !slots.some(s => s.scene === scene)) releaseScene(scene);
@@ -817,6 +831,50 @@ function showSceneHud(sc) {
   $('#m-speed-cell').append(h('i', { id: 'm-speed', style: 'font-style:normal' }));
   $('#m-view-cell').lastChild.textContent = MODE[P.modeId].name;
   document.title = sc.label + ' · Sentinel Flyover';
+  updateCredit(sc);
+}
+
+/* ================= credit, legend and map overlay ================= */
+const OSM_CREDIT = '  ·  Map overlay © OpenStreetMap contributors, rendering © EOX';
+function updateCredit(sc) {
+  sc = sc || slots[act].scene;
+  $('#credit').textContent = sc ? 'Contains modified Copernicus Sentinel data ' + sc.item.properties.datetime.slice(0, 4) + (P.ov !== 'off' ? OSM_CREDIT : '') : '';
+}
+const fmtTick = v => String(Math.abs(v) < 10 ? +v.toFixed(2) : Math.round(v));
+/* The colour key for index and class views. Band composites need none. */
+function legendFor(spec) {
+  if (!spec || spec.kind === 'rgb') return null;
+  if (spec.kind === 'scl') return { kind: 'scl', name: spec.name, note: spec.note };
+  const lo = spec.ramp[0][0], hi = spec.ramp[spec.ramp.length - 1][0];
+  return { kind: 'index', name: spec.name, formula: spec.formula, ramp: spec.ramp, lo, hi, unit: spec.unit ? ' ' + spec.unit : '', note: spec.note };
+}
+function updateLegend() {
+  const el = $('#legend'), li = legendFor(MODE[P.modeId]);
+  el.textContent = ''; el.hidden = !li;
+  if (!li) return;
+  if (li.kind === 'scl') {
+    el.append(h('div', { class: 'lg-name' }, li.name), h('div', { class: 'lg-cls' }, SCL.slice(1).map(c => h('span', {}, h('i', { style: 'background:' + c[1] }), c[0]))), h('div', { class: 'lg-note' }, li.note));
+    return;
+  }
+  const grad = 'linear-gradient(to right,' + li.ramp.map(([v, c]) => c + ' ' + ((v - li.lo) / (li.hi - li.lo) * 100).toFixed(1) + '%').join(',') + ')';
+  el.append(
+    h('div', { class: 'lg-name' }, li.name), h('div', { class: 'lg-formula' }, li.formula),
+    h('div', { class: 'lg-bar', style: 'background:' + grad }),
+    h('div', { class: 'lg-ticks' }, h('span', {}, fmtTick(li.lo) + li.unit), li.lo < 0 && li.hi > 0 ? h('span', { style: 'left:' + (-li.lo / (li.hi - li.lo) * 100).toFixed(1) + '%' }, '0') : null, h('span', { class: 'hi', style: 'left:100%' }, fmtTick(li.hi) + li.unit)),
+    h('div', { class: 'lg-note' }, li.note));
+}
+/* OpenStreetMap over the imagery, reprojected on the fly into the scene's UTM grid. */
+function applyOverlay() {
+  const style = CFG.overlays[P.ov] ? P.ov : 'off';
+  for (const sl of slots) {
+    sl.overlay.setVisible(style !== 'off');
+    if (style === 'off') continue;
+    if (!sl.ovSrc[style]) sl.ovSrc[style] = new ol.source.XYZ({ url: CFG.overlays[style].url, maxZoom: 17, transition: 150 });
+    sl.overlay.setSource(sl.ovSrc[style]); sl.overlay.setOpacity(P.ovOp[style]);
+  }
+  $('#sel-ov').value = style; $('#ov-op').hidden = style === 'off';
+  if (style !== 'off') $('#s-ov').value = P.ovOp[style];
+  updateCredit(); save();
 }
 
 /* ================= controls ================= */
@@ -824,10 +882,11 @@ function renderControls() {
   $('#b-play').textContent = P.playing ? 'Pause' : 'Play';
   $('#paused').hidden = P.playing;
   $('#o-speed').textContent = CFG.speeds[P.speedIdx] + '×';
-  $('#o-res').textContent = RES() + ' m';
+  $('#o-res').textContent = RES() + ' m' + (RES() === 10 ? ' native' : RES() < 10 ? ' enlarged' : '');
   $('#o-gain').textContent = (P.gain > 0 ? '+' : '') + P.gain;
   $('#sel-mode').value = P.modeId; $('#sel-after').value = P.after; $('#chk-cycle').checked = P.cycle;
   const cell = $('#m-view-cell'); if (cell) cell.lastChild.textContent = MODE[P.modeId].name;
+  updateLegend();
 }
 function setPlaying(on) { P.playing = on; renderControls(); }
 function setSpeed(d) { P.speedIdx = clamp(P.speedIdx + d, 0, CFG.speeds.length - 1); save(); renderControls(); }
@@ -882,6 +941,8 @@ $('#b-dim').addEventListener('click', () => setGain(-1));
 $('#b-bright').addEventListener('click', () => setGain(1));
 $('#b-next').addEventListener('click', skipScene);
 $('#b-full').addEventListener('click', toggleFull);
+$('#sel-ov').addEventListener('change', e => { P.ov = e.target.value; applyOverlay(); });
+$('#s-ov').addEventListener('input', e => { if (P.ov === 'off') return; P.ovOp[P.ov] = +e.target.value; for (const sl of slots) sl.overlay.setOpacity(P.ovOp[P.ov]); save(); });
 $('#goto').addEventListener('submit', e => {
   e.preventDefault();
   const m = $('#goto-input').value.match(/-?\d+(?:\.\d+)?/g), lat = m && +m[0], lon = m && +m[1];
@@ -903,6 +964,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'p') openPicker();
   else if (k === 'h') document.body.classList.toggle('nohud');
   else if (k === 'f') toggleFull();
+  else if (k === 'm') { const o = ['off', 'labels', 'map']; P.ov = o[(o.indexOf(P.ov) + 1) % 3]; applyOverlay(); }
   else if (/^[1-7]$/.test(e.key)) setMode(MODES.filter(m => m.kind === 'rgb')[+e.key - 1].id);
 });
 /* ================= recording clips =================
@@ -919,7 +981,7 @@ const REC_SIZES = {
 };
 const GIF_FPS = 20, GIF_MAX_S = 60, GIF_BYTES_PER_PX = 0.55;
 const REC = { busy: false, stop: false, dir: null, url: null, rows: [], dry: false };
-P.rec = Object.assign({ len: 20, unit: 1, fmt: 'mp4', size: 'portrait', res: 10, step: 2, fps: 30, q: 'std', n: 5, places: 'mix', view: 'place' }, P.rec || {});
+P.rec = Object.assign({ len: 20, unit: 1, fmt: 'mp4', size: 'portrait', res: 10, step: 2, fps: 30, q: 'std', n: 5, places: 'mix', view: 'place', card: true }, P.rec || {});
 
 /* Hand control back to the page between frames. A message to ourselves is not throttled in background tabs the way
    timers are. One channel is reused: every open port with a listener stays alive until closed. */
@@ -1283,6 +1345,58 @@ function drawLiveFooter(ctx, job, k) {
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.2, fh / 150); ctx.strokeRect(bx, by, bw, bh);
 }
 
+/* ---- the colour key and the closing card ---- */
+/* For index and class views, a key in the top corner of the picture, drawn once per clip. */
+function legendCanvas(spec, W) {
+  const li = legendFor(spec); if (!li) return null;
+  const u = W / 1080, w = Math.round(330 * u), pad = Math.round(12 * u);
+  const rows = li.kind === 'scl' ? Math.ceil((SCL.length - 1) / 2) : 0;
+  const hgt = Math.round(li.kind === 'scl' ? 44 * u + rows * 19 * u : 86 * u);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt;
+  const c = cv.getContext('2d');
+  roundBox(c, 0.5, 0.5, w - 1, hgt - 1, 5 * u); c.fillStyle = 'rgba(12,17,22,.86)'; c.fill(); c.strokeStyle = '#27333e'; c.lineWidth = 1; c.stroke();
+  c.textBaseline = 'alphabetic'; c.fillStyle = '#e7e4db'; c.font = '600 ' + Math.round(21 * u) + 'px ' + FONT.display;
+  c.fillText(li.name.toUpperCase(), pad, 26 * u);
+  if (li.kind === 'scl') {
+    c.font = '400 ' + Math.round(13 * u) + 'px ' + FONT.body;
+    SCL.slice(1).forEach((cl, i) => {
+      const x = pad + (i % 2) * (w / 2 - 4 * u), y = 48 * u + Math.floor(i / 2) * 19 * u;
+      c.fillStyle = cl[1]; c.fillRect(x, y - 10 * u, 10 * u, 10 * u);
+      c.fillStyle = '#e7e4db'; c.fillText(cl[0].replace('Saturated or defective', 'Saturated').replace(', medium probability', ', medium').replace(', high probability', ', high'), x + 15 * u, y);
+    });
+    return cv;
+  }
+  c.fillStyle = '#9aa5b0'; let fs = 12 * u; c.font = '400 ' + fs + 'px ' + FONT.data;
+  while (fs > 8 * u && c.measureText(li.formula).width > w - pad * 2) { fs -= 0.5; c.font = '400 ' + fs + 'px ' + FONT.data; }
+  c.fillText(li.formula, pad, 44 * u);
+  const bw = w - pad * 2, g = c.createLinearGradient(pad, 0, pad + bw, 0);
+  for (const [v, col] of li.ramp) g.addColorStop((v - li.lo) / (li.hi - li.lo), col);
+  c.fillStyle = g; c.fillRect(pad, 52 * u, bw, 10 * u);
+  c.fillStyle = '#e7e4db'; c.font = '400 ' + Math.round(12.5 * u) + 'px ' + FONT.data;
+  c.textAlign = 'left'; c.fillText(fmtTick(li.lo) + li.unit, pad, 78 * u);
+  if (li.lo < 0 && li.hi > 0) { c.textAlign = 'center'; c.fillText('0', pad + bw * (-li.lo / (li.hi - li.lo)), 78 * u); }
+  c.textAlign = 'right'; c.fillText(fmtTick(li.hi) + li.unit, pad + bw, 78 * u);
+  return cv;
+}
+/* The closing card: the last frame dimmed, with the place, when and how it was seen, and the credit. */
+function drawEndCard(c, o, a, info) {
+  const W = o.W, H = o.H, u = Math.min(W, H) / 1080, cx = W / 2, maxW = W - 120 * u;
+  c.save();
+  c.globalAlpha = a * 0.86; c.fillStyle = '#05080b'; c.fillRect(0, 0, W, H);
+  c.globalAlpha = a; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  const fit = (text, size, min, weight, face) => { let f = size; do { c.font = weight + ' ' + f + 'px ' + face; if (c.measureText(text).width <= maxW || f <= min) break; f -= 1; } while (true); return f; };
+  let y = H / 2 - 70 * u;
+  c.font = '600 ' + Math.round(26 * u) + 'px ' + FONT.body; c.fillStyle = '#9aa5b0';
+  try { c.letterSpacing = Math.round(6 * u) + 'px'; } catch (e) { /* older canvas */ }
+  c.fillText('SENTINEL FLYOVER', cx, y);
+  try { c.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
+  y += 92 * u; fit(info.title, Math.round(96 * u), Math.round(36 * u), 600, FONT.display); c.fillStyle = '#e7e4db'; c.fillText(info.title, cx, y);
+  y += 52 * u; fit(info.where, Math.round(26 * u), Math.round(14 * u), 500, FONT.data); c.fillStyle = '#ffb547'; c.fillText(info.where, cx, y);
+  y += 42 * u; fit(info.meta, Math.round(22 * u), Math.round(12 * u), 400, FONT.data); c.fillStyle = '#9aa5b0'; c.fillText(info.meta, cx, y);
+  y += 60 * u; fit(info.credit, Math.round(20 * u), Math.round(11 * u), 400, FONT.data); c.fillStyle = 'rgba(231,228,219,.9)'; c.fillText(info.credit, cx, y);
+  c.restore();
+}
+
 /* ---- encoders ---- */
 let libs = {};
 const loadLib = async (key, url) => libs[key] || (libs[key] = await import(url));
@@ -1318,8 +1432,9 @@ async function gifPalette(job, footer, quantize) {
   const px = new Uint8ClampedArray(N * N * 4);
   paintPixels(job.spec, ras, job.scene.cal, job.st, px);
   const fp = footer.getContext('2d').getImageData(0, 0, footer.width, footer.height).data;
-  const all = new Uint8ClampedArray(px.length * 3 + fp.length);
-  all.set(px); all.set(px, px.length); all.set(px, px.length * 2); all.set(fp, px.length * 3);      // weight the imagery over the footer
+  const lg = job.legend ? job.legend.getContext('2d').getImageData(0, 0, job.legend.width, job.legend.height).data : new Uint8ClampedArray(0);
+  const all = new Uint8ClampedArray(px.length * 3 + fp.length + lg.length);
+  all.set(px); all.set(px, px.length); all.set(px, px.length * 2); all.set(fp, px.length * 3); all.set(lg, px.length * 3 + fp.length);   // weight the imagery over the footer and key
   return quantize(all, 256);
 }
 
@@ -1351,6 +1466,19 @@ async function renderClip(job, onProgress) {
       enc.configure(pick.cfg);
       codec = pick.cfg.codec.startsWith('avc') ? 'H.264' : pick.mux === 'vp9' ? 'VP9' : 'AV1';
     }
+    /* Hand the canvas as it is now to the encoder as frame f, shown for delay ms. */
+    const emit = async (f, delay, key) => {
+      if (REC.dry) return;
+      if (gif) {
+        const px = ctx.getImageData(0, 0, o.W, o.H).data;
+        gif.writeFrame(gifLib.applyPalette(px, palette), o.W, o.H, f === 0 ? { palette, delay, repeat: 0 } : { delay });
+      } else {
+        const vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / o.fps), duration: Math.round(1e6 / o.fps) });
+        enc.encode(vf, { keyFrame: f % (o.fps * 2) === 0 || key });
+        vf.close();
+        while (enc.encodeQueueSize > 6 && !err) await encoderDrained(enc);
+      }
+    };
     const t0 = performance.now();
     let seg = job, done = 0;
     while (seg) {
@@ -1375,19 +1503,12 @@ async function renderClip(job, onProgress) {
         }
         const fade = Math.min(1, done > 0 ? (k + 1) / FADE : 1, fadeOut ? (n - k) / FADE : 1);
         if (fade < 1) { ctx.globalAlpha = 1 - fade; ctx.fillStyle = '#05080b'; ctx.fillRect(0, 0, o.Wm, o.Hm); ctx.globalAlpha = 1; }
+        if (seg.legend) ctx.drawImage(seg.legend, o.W - seg.legend.width - Math.round(o.W * 0.025), Math.round(o.W * 0.025));
         ctx.drawImage(footer, 0, o.Hm);
         drawLiveFooter(ctx, seg, k);
         if (REC.onFrame) REC.onFrame(k, ctx, seg, fade);                                     // test hook
         const f = done + k;
-        if (REC.dry) { /* timing runs only */ } else if (gif) {
-          const px = ctx.getImageData(0, 0, o.W, o.H).data;
-          gif.writeFrame(gifLib.applyPalette(px, palette), o.W, o.H, f === 0 ? { palette, delay: 1000 / o.fps, repeat: 0 } : { delay: 1000 / o.fps });
-        } else {
-          const vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / o.fps), duration: Math.round(1e6 / o.fps) });
-          enc.encode(vf, { keyFrame: f % (o.fps * 2) === 0 || k === 0 });
-          vf.close();
-          while (enc.encodeQueueSize > 6 && !err) await encoderDrained(enc);
-        }
+        await emit(f, 1000 / o.fps, k === 0);
         cache.evict(k);
         if (f % 8 === 0) {
           const el = (performance.now() - t0) / 1000, eta = f > 30 ? el / f * (total - f) : null;
@@ -1399,6 +1520,21 @@ async function renderClip(job, onProgress) {
       done += n;
       seg = fadeOut ? await nextP : null;
       if (!seg && nextP) nextP.then(sg => { if (sg && sg.release) sg.release(); });
+    }
+    if (job.card && done > 0 && !REC.stop) {                                              // the closing title card
+      onProgress(1, 'Adding the closing card…');
+      const base = document.createElement('canvas'); base.width = o.W; base.height = o.H; base.getContext('2d').drawImage(cv, 0, 0);
+      const years = [...new Set(segments.map(sg => sg.year))].join(', '), first = segments[0], E = first.scene.extent, p0 = first.plan;
+      const ll0 = ol.proj.transform([E[0] + (p0.pos[0] + p0.hw) * p0.r, E[3] - (p0.pos[1] + p0.hh) * p0.r], first.scene.code, 'EPSG:4326');
+      const info = { title: first.title, where: (first.fallbackCountry ? first.fallbackCountry + '  ·  ' : '') + fmtLL(ll0),
+        meta: first.meta.map(m => m[0] + ' ' + m[1]).join('  ·  '), credit: 'Contains modified Copernicus Sentinel data ' + years };
+      const n = gif ? 3 : Math.max(2, Math.round(CFG.endCardS * o.fps)), ramp = gif ? 2 : Math.round(o.fps * 0.4);
+      for (let i = 0; i < n; i++) {
+        ctx.globalAlpha = 1; ctx.drawImage(base, 0, 0);
+        drawEndCard(ctx, o, Math.min(1, (i + 1) / ramp), info);
+        await emit(done + i, gif ? (i < n - 1 ? 90 : CFG.endCardS * 1000) : 1000 / o.fps, i === 0);
+      }
+      done += gif ? 0 : n;
     }
     onProgress(1, 'Finishing the file…');
     let blob = null, bytes = 0;
@@ -1450,6 +1586,7 @@ async function clipJob(scene, spec, at, fit, title, o) {
     chain: chainNext,
     meta: [['Acquired', fmtDate(new Date(p.datetime))], ['By', sat], ['View', spec.name]], sat,
     fallbackCountry: sceneCountry(scene), canvas: REC.canvas,
+    legend: legendCanvas(spec, o.W), card: !!P.rec.card,
   };
 }
 function captionText(job, place, ll, res) {
@@ -1510,7 +1647,8 @@ function renderRec() {
   est.className = 'note' + (warn.length ? ' warn' : '');
   $('#rec-folder-name').textContent = REC.dir ? 'Saving to: ' + REC.dir.name : (window.showDirectoryPicker ? 'No folder chosen: files download one at a time.' : 'This browser downloads files one at a time.');
   $('#rec-folder').hidden = !window.showDirectoryPicker;
-  $('#rec-here').disabled = $('#rec-batch').disabled = REC.busy;
+  $('#rec-here').disabled = $('#rec-batch').disabled = $('#rec-best').disabled = REC.busy;
+  $('#rec-card').checked = !!P.rec.card;
 }
 function herePoint(a) {
   const c = a.map.getView().getCenter(), ahead = legPos(a.leg, Math.min(a.leg.total, a.s + 50));
@@ -1519,6 +1657,7 @@ function herePoint(a) {
 function openRec(show) {
   const el = $('#rec');
   el.hidden = show === undefined ? !el.hidden : !show;
+  document.body.classList.toggle('rec-open', !el.hidden);
   if (!el.hidden) renderRec();
 }
 async function withRecording(fn) {
@@ -1593,6 +1732,44 @@ async function nameNear(lon, lat) {
     return town ? { name: 'Near ' + town, region: [...new Set([p.county, p.state, p.country])].filter(x => x && x !== town).join(', ') } : null;
   } catch (e) { return null; }
 }
+/* Best clip: a famous place with a nearly cloud-free pass, recorded in the view that suits it. */
+async function bestClip() {
+  await withRecording(async () => {
+    const o = recOpts(), ext = o.gif ? '.gif' : '.mp4';
+    $('#rec-log').textContent = '';
+    for (let tries = 0; tries < 10 && !REC.stop; tries++) {
+      const place = nextPlace(), line = recLog('Looking at ' + place.name + '…');
+      recProgress(0, 'Best clip: looking at ' + place.name);
+      let passes;
+      try { passes = await findPasses(place.lon, place.lat); } catch (e) { line.textContent = 'Catalog unreachable, retrying…'; await new Promise(res => setTimeout(res, 3000)); continue; }
+      const item = passes.find(it => (it.properties['eo:cloud_cover'] || 0) <= CFG.bestCloud && (it.properties['s2:water_percentage'] || 0) < 70);
+      if (!item) { line.textContent = 'Skipped ' + place.name + ': no pass under ' + CFG.bestCloud + '% cloud'; line.className = 'skip'; continue; }
+      const spec = MODE[place.mode] || MODE.true;
+      let scene = null;
+      try {
+        scene = sceneAt(item, place, place.lon, place.lat);
+        const job = await clipJob(scene, spec, Object.assign([scene.from.x, scene.from.y], { down: true }), true, place.name, o);
+        if (clipCoverage(scene, job.plan) < 0.85) throw new Error('the route runs off the edge of the recorded swath');
+        const name = 'sentinel-flyover-' + slug(place.name) + '-' + slug(spec.name) + '-' + job.date + ext;
+        job.file = name;
+        line.textContent = 'Recording ' + place.name + '…';
+        const res = await renderClip(job, (f, msg) => recProgress(f, place.name + ': ' + msg));
+        if (!res) { recProgress(0, 'Stopped. Nothing was saved.'); return; }
+        if (REC.dir) {
+          await writeFile(name.replace(/\.\w+$/, '.txt'), new Blob([captionText(job, place, [place.lon, place.lat], res)], { type: 'text/plain' }));
+          if (res.blob) await writeFile(name, res.blob);
+        }
+        recProgress(1, (REC.dir ? 'Saved ' + name + ' to ' + REC.dir.name : 'Done: ' + name) + '  ·  ' + fmtDur(res.seconds) + ', ' + fmtMB(res.bytes) + ', ' + res.codec);
+        line.textContent = 'Saved ' + name; line.className = 'ok';
+        showResult(res, name);
+        return;
+      } catch (err) {
+        line.textContent = 'Skipped ' + place.name + ': ' + ((err && err.message) || err); line.className = 'skip';
+      } finally { if (scene && !slots.some(s => s.scene === scene)) releaseScene(scene); }
+    }
+    if (!REC.stop) recProgress(0, 'No clear famous place turned up in ten tries. Try again in a moment.');
+  });
+}
 const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
 async function runBatch() {
   if (window.showDirectoryPicker && !REC.dir) { toast('Choose a folder first, so the clips land in one place.'); return; }
@@ -1653,6 +1830,8 @@ $('#b-rec').addEventListener('click', () => openRec());
 $('#rec-close').addEventListener('click', () => openRec(false));
 $('#rec-here').addEventListener('click', recordHere);
 $('#rec-batch').addEventListener('click', runBatch);
+$('#rec-best').addEventListener('click', bestClip);
+$('#rec-card').addEventListener('change', e => { P.rec.card = e.target.checked; save(); });
 $('#rec-stop').addEventListener('click', () => { REC.stop = true; $('#rec-stop').textContent = 'Stopping…'; });
 $('#rec-folder').addEventListener('click', async () => {
   try { REC.dir = await window.showDirectoryPicker({ id: 'sentinel-clips', mode: 'readwrite' }); } catch (e) { /* cancelled */ }
@@ -1777,7 +1956,8 @@ addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setT
 const start = (location.hash.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
 if (start.length >= 2 && Math.abs(start[0]) <= 82 && Math.abs(start[1]) <= 180) pending = { lat: start[0], lon: start[1] };
 renderControls();
+applyOverlay();
 setStatus('Searching the Sentinel-2 archive…');
-window.flyover = { CFG, P, REC, slots, next, mini, get act() { return act; }, skipScene, setMode, replan, flyTo, planClip, recOpts, recordHere, runBatch, openRec, openPicker, get picker() { return picker; } };   // debugging handle: inspect state from the browser console
+window.flyover = { CFG, P, REC, slots, next, mini, get act() { return act; }, skipScene, setMode, replan, flyTo, planClip, recOpts, recordHere, runBatch, openRec, bestClip, applyOverlay, openPicker, get picker() { return picker; } };   // debugging handle: inspect state from the browser console
 requestAnimationFrame(tick);
 })();

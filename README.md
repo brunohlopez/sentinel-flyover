@@ -15,9 +15,11 @@ Each leg of the flight picks a recent, low-cloud scene, reads the raw band GeoTI
 - **Spectral indices** — NDVI, EVI, SAVI, NDRE, NDWI, NDCI, NDMI, NBR, NDBI, BSI and NDSI, each with its own color ramp and formula shown on screen.
 - **L2A products** — the Sen2Cor scene classification, aerosol optical thickness (haze) and water vapour layers.
 - **~90 curated places** — volcanoes, deltas, glaciers, mines, solar parks, cities — each opening in the view that suits it best, mixed with random land.
+- **Map overlay** — roads and place names, or a full street map, drawn over the imagery (`M`), with adjustable opacity.
+- **Colour keys** — index and class views show their formula, colour ramp and what the values mean.
 - **Pick anywhere** — search for a place (Photon geocoder) or click on a street, satellite or terrain map to fly there, or type `lat, lon`.
 - **Flight-plan locator** — a minimap shows where you are and the strip being flown.
-- **Clip recording** — record MP4 (WebCodecs) or GIF clips, or run a batch of clips across many places. Each clip gets a `.txt` caption with the Copernicus credit, and a batch also writes a CSV index.
+- **Clip recording** — record MP4 (WebCodecs) or GIF clips in portrait, square or 16:9, or run a batch of clips across many places. **Best clip** finds a famous place with a nearly cloud-free pass and records it in the view that suits it. Clips can end on a title card with the place and the Copernicus credit, index views carry their colour key, and each clip gets a `.txt` caption; a batch also writes a CSV index.
 - **Adaptive loading** — the next scene is searched and pre-fetched well before the current one ends; the map is rendered past the screen edge so tiles arrive before they are seen.
 
 ## Running it
@@ -46,6 +48,7 @@ Start at a specific spot by adding coordinates to the URL hash, e.g. `index.html
 | `N` | Next scene |
 | `R` | Record panel |
 | `H` | Hide overlays |
+| `M` | Map overlay: off, roads and labels, street map |
 | `F` | Full screen |
 
 Settings (speed, detail, brightness, view) are remembered in the browser between visits.

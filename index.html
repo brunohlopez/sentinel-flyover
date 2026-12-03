@@ -30,11 +30,13 @@
     <label>Then <select id="sel-after"><option value="next">continue next door</option><option value="jump">jump somewhere new</option></select></label>
     <button id="b-pick" title="Search for a place or click anywhere on a map (P)">Pick on a map</button>
     <form id="goto" autocomplete="off"><input type="text" id="goto-input" aria-label="Fly to latitude, longitude" placeholder="fly to lat, lon"></form>
+    <label title="OpenStreetMap drawn over the imagery (M)">Map <select id="sel-ov"><option value="off">Off</option><option value="labels">Roads and labels</option><option value="map">Street map</option></select></label>
+    <label id="ov-op" hidden>Opacity <input type="range" id="s-ov" min="0.1" max="1" step="0.05" aria-label="Map overlay opacity"></label>
     <button id="b-next" title="Leave this scene now (N)">Next scene</button>
     <button id="b-rec" title="Record MP4 or GIF clips (R)">Record</button>
     <button id="b-full" title="Full screen (F)">Full screen</button>
   </div>
-  <div id="keys"><kbd>Space</kbd> pause &nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> speed &nbsp; <kbd>&uarr;</kbd><kbd>&darr;</kbd> detail &nbsp; <kbd>1</kbd>&ndash;<kbd>7</kbd> views &nbsp; <kbd>P</kbd> pick on a map &nbsp; <kbd>N</kbd> next scene &nbsp; <kbd>R</kbd> record &nbsp; <kbd>H</kbd> hide overlays &nbsp; <kbd>F</kbd> full screen</div>
+  <div id="keys"><kbd>Space</kbd> pause &nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> speed &nbsp; <kbd>&uarr;</kbd><kbd>&darr;</kbd> detail &nbsp; <kbd>1</kbd>&ndash;<kbd>7</kbd> views &nbsp; <kbd>P</kbd> pick on a map &nbsp; <kbd>M</kbd> map overlay &nbsp; <kbd>N</kbd> next scene &nbsp; <kbd>R</kbd> record &nbsp; <kbd>H</kbd> hide overlays &nbsp; <kbd>F</kbd> full screen</div>
   </div>
 
   <div class="hud" id="title">
@@ -49,6 +51,9 @@
     <div id="progress"><i></i></div>
     <p id="plan"><span id="plan-a"></span><span id="plan-b"></span></p>
   </div>
+
+  <div class="hud" id="legend" hidden></div>
+  <div class="hud" id="credit"></div>
 
   <section class="hud" id="rec" hidden aria-label="Record clips">
     <header><h2>Record a clip</h2><button class="x" id="rec-close" aria-label="Close">&#x2715;</button></header>
@@ -70,7 +75,8 @@
     </div>
     <p class="note" id="rec-est"></p>
     <div class="actions"><button class="btn" id="rec-folder" type="button">Choose folder</button><span id="rec-folder-name"></span></div>
-    <div class="actions"><button class="btn primary" id="rec-here" type="button">Record from here</button></div>
+    <div class="actions"><button class="btn primary" id="rec-here" type="button">Record from here</button><button class="btn" id="rec-best" type="button" title="Find a famous place with a nearly cloud-free pass and record one clip there in the view that suits it">Best clip</button></div>
+    <label class="chk note"><input type="checkbox" id="rec-card"> End on a title card with the place and the Copernicus credit</label>
     <h3>Batch</h3>
     <div class="grid">
       <span>Clips</span><div class="row"><input type="number" id="rec-n" min="1" max="50" step="1"></div>
