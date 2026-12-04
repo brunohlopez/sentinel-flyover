@@ -90,4 +90,3 @@ The previous Python/Streamlit version of this project (spectral analysis, wildfi
 
 - [sentinel-drop](https://github.com/brunohlopez/sentinel-drop): the hands-on companion. Stop in one place, step through its passes and probe the spectrum pixel by pixel
 - [aviris-hyperspectral](https://github.com/brunohlopez/aviris-hyperspectral): the same kind of exploration with ~422-band airborne hyperspectral data
-- [landcover-timeseries](https://github.com/brunohlopez/landcover-timeseries): Dynamic World land-cover change through time with Earth Engine
