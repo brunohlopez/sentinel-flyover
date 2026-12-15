@@ -2,7 +2,7 @@
 
 **[Live demo → brunohlopez.github.io/sentinel-flyover](https://brunohlopez.github.io/sentinel-flyover/)**
 
-![Sentinel-2 flyover over forest and river](docs/demo.gif)
+![Clips recorded with Sentinel Flyover over Malé Atoll, the Richat Structure and Garden City, Kansas](docs/demo.gif)
 
 A continuous, full-screen flyover of **live Sentinel-2 L2A imagery**, streamed straight from the open archive into the browser. No server, no API keys, no build step: open `index.html` and it starts flying.
 

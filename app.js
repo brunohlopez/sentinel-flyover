@@ -1724,7 +1724,7 @@ async function recordHere() {
       const c = job.plan.pos, E = sc.extent;
       const ll = ol.proj.transform([E[0] + (c[0] + job.plan.hw) * o.r, E[3] - (c[1] + job.plan.hh) * o.r], sc.code, 'EPSG:4326');
       if (REC.dir) await writeFile(name.replace(/\.\w+$/, '.txt'), new Blob([captionText(job, sc.place, ll, res)], { type: 'text/plain' }));
-      recProgress(1, (REC.dir ? 'Saved ' + name + ' to ' + REC.dir.name : 'Saved ' + name) + ', ' + fmtDur(res.seconds) + ', ' + fmtMB(res.bytes) + ', ' + res.codec + (res.frames < o.frames ? ', ended early because no more land was in reach' : '') + (res.segments.length > 1 ? '  ·  crossed ' + res.segments.length + ' tiles' : ''));
+      recProgress(1, (REC.dir ? 'Saved ' + name + ' to ' + REC.dir.name : 'Recorded ' + name) + ', ' + fmtDur(res.seconds) + ', ' + fmtMB(res.bytes) + ', ' + res.codec + (res.frames < o.frames ? ', ended early because no more land was in reach' : '') + (res.segments.length > 1 ? ', crossed ' + res.segments.length + ' tiles' : ''));
       showResult(res, name);
       if (res.codec !== 'H.264' && res.codec !== 'GIF') recLog('This browser could only make ' + res.codec + ' video. It plays in browsers and on YouTube, but X wants H.264: record in Chrome or Edge for posting there.', 'skip');
     } catch (e) { recProgress(0, 'Recording failed: ' + ((e && e.message) || e)); }
@@ -1772,7 +1772,7 @@ async function bestClip() {
           await writeFile(name.replace(/\.\w+$/, '.txt'), new Blob([captionText(job, place, [place.lon, place.lat], res)], { type: 'text/plain' }));
           if (res.blob) await writeFile(name, res.blob);
         }
-        recProgress(1, (REC.dir ? 'Saved ' + name + ' to ' + REC.dir.name : 'Saved ' + name) + ', ' + fmtDur(res.seconds) + ', ' + fmtMB(res.bytes) + ', ' + res.codec);
+        recProgress(1, (REC.dir ? 'Saved ' + name + ' to ' + REC.dir.name : 'Recorded ' + name) + ', ' + fmtDur(res.seconds) + ', ' + fmtMB(res.bytes) + ', ' + res.codec);
         line.textContent = 'Saved ' + name; line.className = 'ok';
         showResult(res, name);
         return;
