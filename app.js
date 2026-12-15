@@ -40,7 +40,7 @@ const BANDS = [
   { id: 'B07', key: 'rededge3', nm: 783,  w: 20,  res: 20, name: 'Red edge 3',      c: '#a53a78' },
   { id: 'B08', key: 'nir',      nm: 833,  w: 115, res: 10, name: 'Near infrared',   c: '#8a4288' },
   { id: 'B8A', key: 'nir08',    nm: 865,  w: 20,  res: 20, name: 'Narrow NIR',      c: '#774993' },
-  { id: 'B09', key: 'nir09',    nm: 945,  w: 20,  res: 60, name: 'Water vapour',    c: '#66519b' },
+  { id: 'B09', key: 'nir09',    nm: 945,  w: 20,  res: 60, name: 'Water vapor',     c: '#66519b' },
   { id: 'B11', key: 'swir16',   nm: 1614, w: 90,  res: 20, name: 'Shortwave IR 1',  c: '#9a9183' },
   { id: 'B12', key: 'swir22',   nm: 2202, w: 180, res: 20, name: 'Shortwave IR 2',  c: '#b8ad9a' },
 ];
@@ -64,13 +64,13 @@ const EXTRA = {
 const resOf = id => (BAND[id] || EXTRA[id] || { res: 20 }).res;
 const assetFor = (item, id) => item.assets[id === 'SCL' ? 'scl' : (BAND[id] || EXTRA[id]).key];
 const MODES = [
-  { id: 'true',  kind: 'rgb', name: 'True color',     bands: ['B04', 'B03', 'B02'], note: 'Red, green and blue as your eye would see them from orbit.' },
+  { id: 'true',  kind: 'rgb', name: 'True color',     bands: ['B04', 'B03', 'B02'], note: 'Red, green and blue, close to what the eye would see from orbit.' },
   { id: 'cir',   kind: 'rgb', name: 'Color infrared', bands: ['B08', 'B04', 'B03'], note: 'Healthy plants reflect near infrared strongly, so vegetation shows red. Water goes almost black.' },
-  { id: 'swir',  kind: 'rgb', name: 'Shortwave IR',   bands: ['B12', 'B8A', 'B04'], note: 'Sees through haze and thin smoke. Burn scars and hot lava glow, snow and ice turn blue.' },
+  { id: 'swir',  kind: 'rgb', name: 'Shortwave IR',   bands: ['B12', 'B8A', 'B04'], note: 'Sees through haze and thin smoke. Burn scars and hot lava show bright, snow and ice turn blue.' },
   { id: 'agri',  kind: 'rgb', name: 'Agriculture',    bands: ['B11', 'B08', 'B02'], note: 'Growing crops in bright green, bare or harvested fields in magenta and brown.' },
   { id: 'geo',   kind: 'rgb', name: 'Geology',        bands: ['B12', 'B11', 'B02'], note: 'Rock and soil types separate by how they reflect shortwave infrared.' },
-  { id: 'urban', kind: 'rgb', name: 'Urban',          bands: ['B12', 'B11', 'B04'], note: 'Built surfaces in white, grey and purple against green vegetation.' },
-  { id: 'lw',    kind: 'rgb', name: 'Land / water',   bands: ['B8A', 'B11', 'B04'], note: 'Water absorbs infrared and drops to deep blue and black, land stays orange and green.' },
+  { id: 'urban', kind: 'rgb', name: 'Urban',          bands: ['B12', 'B11', 'B04'], note: 'Built surfaces in white, gray and purple against green vegetation.' },
+  { id: 'lw',    kind: 'rgb', name: 'Land and water',   bands: ['B8A', 'B11', 'B04'], note: 'Water absorbs infrared and drops to deep blue and black, land stays orange and green.' },
   { id: 'ndvi', kind: 'index', group: 'idx', name: 'NDVI', ...ND('B08', 'B04'), note: 'Vegetation greenness. Dense healthy canopy sits above 0.6, bare ground near 0.1, water below 0.',
     ramp: [[-0.3, '#1b3a5c'], [0, '#c9b891'], [0.15, '#e8dba0'], [0.3, '#b7d168'], [0.5, '#5dab3a'], [0.7, '#237a2c'], [0.9, '#0b4a1e']] },
   { id: 'evi', kind: 'index', group: 'idx', name: 'EVI', bands: ['B08', 'B04', 'B02'],
@@ -89,7 +89,7 @@ const MODES = [
     ramp: [[-0.1, '#5b3a1e'], [0.1, '#d8c38a'], [0.25, '#b9d36a'], [0.4, '#4f9e3a'], [0.6, '#0f5a2a']] },
   { id: 'ndwi', kind: 'index', group: 'idx', name: 'NDWI', ...ND('B03', 'B08'), note: 'Open water. Values above 0 are water surfaces, land is negative.',
     ramp: [[-0.6, '#3b2a14'], [-0.3, '#a08a5c'], [0, '#efe9d6'], [0.2, '#7cc7e8'], [0.5, '#1f78c8'], [0.8, '#0a2f7a']] },
-  { id: 'ndci', kind: 'index', group: 'idx', name: 'NDCI', ...ND('B05', 'B04'), note: 'Chlorophyll in water. Only meaningful over lakes, rivers and coasts, where algae blooms and green water light up yellow. Ignore it on land.',
+  { id: 'ndci', kind: 'index', group: 'idx', name: 'NDCI', ...ND('B05', 'B04'), note: 'Chlorophyll in water. Only meaningful over lakes, rivers and coasts, where algae blooms and green water show yellow. Not valid on land.',
     ramp: [[-0.2, '#0b2a5c'], [0, '#1f6fb5'], [0.1, '#3bb39a'], [0.2, '#9ad84a'], [0.4, '#e8e23a']] },
   { id: 'ndmi', kind: 'index', group: 'idx', name: 'NDMI', ...ND('B8A', 'B11'), note: 'Moisture held in vegetation and soil. Dry ground is negative, wet canopy is positive.',
     ramp: [[-0.5, '#8a3b12'], [-0.2, '#d99a4e'], [0, '#f3e9c6'], [0.2, '#8fd0c4'], [0.4, '#2a8fa8'], [0.7, '#0b3d73']] },
@@ -108,11 +108,11 @@ const MODES = [
   { id: 'scl',  kind: 'scl', group: 'more', name: 'Scene classes', note: 'The Sen2Cor classification shipped with every L2A scene at 20 m. It is what the cloud percentage is computed from.' },
   { id: 'aot', kind: 'index', group: 'more', name: 'Haze (AOT)', bands: ['AOT'], value: R => R('AOT'), calc: r => r.AOT, product: true,
     formula: 'Aerosol optical thickness at 550 nm, from Sen2Cor at 20 m',
-    note: 'How much haze, smoke and dust the atmospheric correction had to remove. Above about 0.4 the air was thick, so surface colours there are less reliable.',
+    note: 'How much haze, smoke and dust the atmospheric correction had to remove. Above about 0.4 the air was thick, so surface colors there are less reliable.',
     ramp: [[0, '#14305a'], [0.1, '#2f7fbf'], [0.2, '#8fc7c9'], [0.35, '#f0d58a'], [0.5, '#d98a3a'], [0.8, '#8a2f1a']] },
-  { id: 'wvp', kind: 'index', group: 'more', name: 'Water vapour', bands: ['WVP'], value: R => R('WVP'), calc: r => r.WVP, product: true, unit: 'cm',
-    formula: 'Water vapour in the air column, from Sen2Cor at 20 m',
-    note: 'Moisture in the air above each pixel, as centimetres of precipitable water. Humid coasts and tropics read high, deserts and high mountains low.',
+  { id: 'wvp', kind: 'index', group: 'more', name: 'Water vapor', bands: ['WVP'], value: R => R('WVP'), calc: r => r.WVP, product: true, unit: 'cm',
+    formula: 'Water vapor in the air column, from Sen2Cor at 20 m',
+    note: 'Moisture in the air above each pixel, as centimeters of precipitable water. Humid coasts and tropics read high, deserts and high mountains low.',
     ramp: [[0, '#7a5a2e'], [1, '#c9b27a'], [2, '#e9e4cf'], [3, '#8fc8d8'], [4, '#2f7fbf'], [6, '#143a7a']] },
 ];
 const MODE = Object.fromEntries(MODES.map(m => [m.id, m]));
@@ -126,25 +126,25 @@ const SCL = [
 
 /* name, region, lat, lon, opening resolution (m per pixel), suggested view, what to look for */
 const PLACES = [
-  ['Richat Structure', 'Mauritania', 21.124, -11.402, 45, 'geo', 'A 40 km eroded dome in the Sahara. Geology view pulls its concentric rock rings apart.'],
-  ['Okavango Delta', 'Botswana', -19.35, 22.9, 40, 'cir', 'A river that ends in the Kalahari sand instead of the sea. Color infrared shows how far the flood reaches.'],
+  ['Richat Structure', 'Mauritania', 21.124, -11.402, 45, 'geo', 'A 40 km eroded dome in the Sahara. The geology view separates its concentric rings of rock.'],
+  ['Okavango Delta', 'Botswana', -19.35, 22.9, 40, 'cir', 'A river that ends inland, in the Kalahari. Color infrared shows how far the flood reaches.'],
   ['Sundarbans', 'Bangladesh and India', 21.95, 89.2, 30, 'cir', 'The largest mangrove forest on Earth, cut into islands by tidal channels.'],
   ['Palm Jumeirah', 'Dubai, United Arab Emirates', 25.118, 55.134, 12, 'true', 'An artificial archipelago built from dredged sand, with the breakwater crescent around it.'],
   ['Venice Lagoon', 'Italy', 45.43, 12.33, 15, 'true', 'The city sits mid-lagoon. Look for dredged shipping channels and the barrier islands.'],
   ['Salar de Uyuni', 'Bolivia', -20.2, -67.6, 60, 'swir', 'The largest salt flat on Earth. In shortwave infrared, wet salt turns dark.'],
   ['Salar de Atacama', 'Chile', -23.52, -68.35, 20, 'true', 'Lithium brine evaporation ponds in turquoise and yellow, laid out on the salt crust.'],
-  ['Grand Canyon', 'Arizona, United States', 36.1, -112.1, 25, 'geo', 'A mile of layered rock exposed by the Colorado River. Geology view separates the strata.'],
+  ['Grand Canyon', 'Arizona, United States', 36.1, -112.1, 25, 'geo', 'Layered rock cut by the Colorado River, about 1.6 km deep. The geology view separates the strata.'],
   ['Garden City pivots', 'Kansas, United States', 37.87, -100.95, 20, 'agri', 'Each circle is one field watered by a rotating center-pivot arm.'],
   ['Wadi As-Sirhan', 'Saudi Arabia', 30.09, 38.27, 30, 'cir', 'Desert farms running on fossil groundwater. Crops glow red in color infrared.'],
   ['Almería greenhouses', 'Spain', 36.76, -2.76, 20, 'true', 'Tens of thousands of hectares of plastic greenhouses, white from orbit.'],
   ['Mount Etna', 'Sicily, Italy', 37.751, 14.994, 20, 'swir', 'Europe’s most active volcano. Shortwave infrared picks out fresh lava flows and any hot vents.'],
   ['Kīlauea', 'Hawai‘i, United States', 19.41, -155.28, 20, 'swir', 'A shield volcano with a summit caldera. Young lava is dark and bare, older flows are greening.'],
-  ['Cairo and the Nile Delta', 'Egypt', 30.05, 31.23, 30, 'ndvi', 'Irrigated green stops dead at the desert edge. NDVI makes the line exact.'],
+  ['Cairo and the Nile Delta', 'Egypt', 30.05, 31.23, 30, 'ndvi', 'Irrigated fields end in a sharp line at the desert edge, clearest in NDVI.'],
   ['Rondônia', 'Brazil', -10.0, -63.0, 30, 'cir', 'Fishbone clearings spread from roads into the Amazon forest.'],
   ['Meeting of Waters', 'Manaus, Brazil', -3.14, -59.9, 20, 'true', 'The dark Rio Negro and the sandy Solimões run side by side before they mix.'],
   ['Betsiboka Estuary', 'Madagascar', -15.85, 46.33, 25, 'true', 'Red sediment from eroded hillsides pours into Bombetoka Bay.'],
   ['Hardy Reef', 'Great Barrier Reef, Australia', -19.76, 149.22, 20, 'true', 'Coral platforms and the channels between them, seen through clear shallow water.'],
-  ['Exuma Cays', 'Bahamas', 24.2, -76.47, 25, 'true', 'Tidal currents sculpt white sand into ripples under turquoise water.'],
+  ['Exuma Cays', 'Bahamas', 24.2, -76.47, 25, 'true', 'White sand banks shaped by tidal currents, under clear shallow water.'],
   ['Aral Sea', 'Kazakhstan and Uzbekistan', 45.0, 58.6, 60, 'ndwi', 'The remains of what was the fourth-largest lake. NDWI outlines the water that is left.'],
   ['Dead Sea salt works', 'Israel and Jordan', 31.15, 35.45, 30, 'true', 'The southern basin is divided into evaporation pans for potash.'],
   ['Sossusvlei', 'Namibia', -24.73, 15.3, 25, 'true', 'Red star dunes more than 300 m tall around a white clay pan.'],
@@ -167,18 +167,18 @@ const PLACES = [
   ['Vatnajökull outlets', 'Iceland', 64.1, -16.4, 40, 'swir', 'Glacier tongues flow from the ice cap to the coast. Ice turns blue in shortwave infrared, cloud stays white.'],
   ['Perito Moreno Glacier', 'Argentina', -50.49, -73.1, 25, 'true', 'A glacier that ends in a lake and regularly dams one of its arms.'],
   ['Khumbu and Everest', 'Nepal', 27.98, 86.9, 25, 'swir', 'Debris-covered glaciers drain the highest peaks on Earth.'],
-  ['Malaspina Glacier', 'Alaska, United States', 59.92, -140.5, 50, 'true', 'A glacier that spreads onto the coastal plain, folding its moraines like marble.'],
+  ['Malaspina Glacier', 'Alaska, United States', 59.92, -140.5, 50, 'true', 'A glacier that spreads onto the coastal plain, with folded bands of moraine on its surface.'],
   ['Greenland ice margin', 'Kangerlussuaq, Greenland', 67.1, -50.0, 40, 'true', 'The edge of the ice sheet, with meltwater lakes and rivers in summer.'],
   ['Kati Thanda–Lake Eyre', 'South Australia', -28.6, 137.3, 60, 'true', 'A salt lake that fills only a few times a century.'],
   ['Uluru', 'Northern Territory, Australia', -25.345, 131.036, 15, 'geo', 'A single sandstone monolith in a plain of red sand and spinifex.'],
   ['Shark Bay', 'Western Australia', -25.95, 113.75, 50, 'true', 'Seagrass banks and shallow sills separate very salty lagoons.'],
   ['Mount Whaleback', 'Pilbara, Western Australia', -23.36, 119.67, 20, 'geo', 'One of the largest open-pit iron ore mines on Earth.'],
-  ['Chuquicamata', 'Chile', -22.29, -68.9, 20, 'geo', 'A copper pit more than 4 km long with waste dumps the size of towns.'],
+  ['Chuquicamata', 'Chile', -22.29, -68.9, 20, 'geo', 'A copper pit more than 4 km long, with waste dumps around it.'],
   ['Bingham Canyon Mine', 'Utah, United States', 40.523, -112.151, 15, 'true', 'A copper mine that has removed most of a mountain.'],
   ['Great Salt Lake causeway', 'Utah, United States', 41.22, -112.6, 40, 'true', 'A rail causeway splits the lake. The saltier north arm turns pink.'],
-  ['Colorado River Delta', 'Mexico', 31.8, -114.8, 40, 'true', 'Tidal channels branch like trees where the river rarely reaches the sea now.'],
+  ['Colorado River Delta', 'Mexico', 31.8, -114.8, 40, 'true', 'Branching tidal channels at the mouth of a river that now rarely reaches the sea.'],
   ['Three Gorges Dam', 'Hubei, China', 30.823, 111.003, 20, 'true', 'The largest hydroelectric dam by capacity, with its ship locks beside it.'],
-  ['Malé Atoll', 'Maldives', 4.25, 73.5, 30, 'true', 'Ring reefs and lagoons a metre or two above sea level.'],
+  ['Malé Atoll', 'Maldives', 4.25, 73.5, 30, 'true', 'Ring reefs and lagoons a meter or two above sea level.'],
   ['Bora Bora', 'French Polynesia', -16.5, -151.74, 15, 'true', 'An eroded volcano inside a lagoon and barrier reef.'],
   ['Sierra Negra', 'Galápagos, Ecuador', -0.83, -91.13, 30, 'swir', 'A broad shield volcano with one of the largest calderas in the islands.'],
   ['Dallol and the Danakil', 'Ethiopia', 14.24, 40.3, 25, 'geo', 'Salt flats and acid springs in one of the lowest, hottest places on land.'],
@@ -190,7 +190,7 @@ const PLACES = [
   ['Klyuchevskaya', 'Kamchatka, Russia', 56.06, 160.64, 40, 'swir', 'The tallest active volcano in Eurasia, surrounded by a cluster of others.'],
   ['Lake Urmia', 'Iran', 37.6, 45.5, 80, 'true', 'A shrinking salt lake crossed by a causeway. Its color shifts with salinity.'],
   ['Manicouagan Crater', 'Quebec, Canada', 51.4, -68.7, 90, 'true', 'An impact crater more than 200 million years old, now a ring-shaped reservoir.'],
-  ['Miami and the Everglades', 'Florida, United States', 25.77, -80.4, 30, 'cir', 'The city grid stops at a levee, with the Everglades on the other side.'],
+  ['Miami and the Everglades', 'Florida, United States', 25.77, -80.4, 30, 'cir', 'The city grid ends at a levee, with the Everglades on the other side.'],
   ['Lake Mead', 'Nevada, United States', 36.1, -114.6, 40, 'true', 'The reservoir behind Hoover Dam. A pale band on the shore marks how far it has dropped.'],
   ['Imperial Valley border', 'United States and Mexico', 32.66, -115.45, 30, 'ndvi', 'The border shows as a change in field size and pattern between Calexico and Mexicali.'],
   ['Rann of Kutch', 'Gujarat, India', 23.9, 70.0, 60, 'true', 'A seasonal salt marsh that floods in the monsoon and dries white.'],
@@ -202,7 +202,7 @@ const PLACES = [
   ['Mount Bromo', 'Java, Indonesia', -7.94, 112.95, 20, 'true', 'Young cones inside a much older caldera filled with a sea of sand.'],
   ['Lake Titicaca', 'Peru and Bolivia', -15.8, -69.5, 60, 'true', 'The highest large lake in the world, at 3,800 m.'],
   ['Torres del Paine', 'Chile', -51.0, -73.1, 30, 'true', 'Granite towers, glaciers and lakes in different shades of meltwater blue.'],
-  ['Cape Town', 'South Africa', -33.95, 18.45, 25, 'true', 'A city wrapped around Table Mountain, between two oceans.'],
+  ['Cape Town', 'South Africa', -33.95, 18.45, 25, 'true', 'The city around Table Mountain, on the Atlantic coast.'],
   ['Etosha Pan', 'Namibia', -18.8, 16.3, 80, 'true', 'A white salt pan 120 km long that briefly holds water after heavy rain.'],
   ['Victoria Falls', 'Zambia and Zimbabwe', -17.925, 25.857, 12, 'true', 'The Zambezi drops into a narrow gorge and zigzags away through older ones.'],
   ['Kilimanjaro', 'Tanzania', -3.07, 37.35, 30, 'cir', 'Rings of farmland, forest, moorland and bare rock climb to a shrinking ice cap.'],
@@ -211,8 +211,8 @@ const PLACES = [
   ['Bhadla Solar Park', 'Rajasthan, India', 27.54, 71.92, 20, 'true', 'One of the largest solar parks on Earth, in the Thar Desert.'],
   ['Carrizo Plain solar farms', 'California, United States', 35.38, -120.07, 20, 'true', 'Utility-scale solar arrays on a dry plain beside the San Andreas Fault.'],
   ['Ivanpah', 'California, United States', 35.557, -115.47, 12, 'true', 'Three fields of mirrors, each focused on a central tower.'],
-  ['Las Vegas', 'Nevada, United States', 36.12, -115.17, 20, 'urban', 'A city with a hard edge against the desert on every side.'],
-  ['Bosphorus', 'Istanbul, Türkiye', 41.05, 29.03, 20, 'true', 'The strait between two continents, bridged three times.'],
+  ['Las Vegas', 'Nevada, United States', 36.12, -115.17, 20, 'urban', 'A city surrounded by desert, with an abrupt edge on every side.'],
+  ['Bosphorus', 'Istanbul, Türkiye', 41.05, 29.03, 20, 'true', 'The strait between Europe and Asia, crossed by three bridges.'],
   ['Lake Natron', 'Tanzania', -2.42, 36.0, 40, 'true', 'A soda lake stained red by salt-loving microbes.'],
   ['Laguna Colorada', 'Bolivia', -22.2, -67.78, 20, 'true', 'A shallow red lake with white borax islands, high in the Andes.'],
   ['Mount St. Helens', 'Washington, United States', 46.2, -122.18, 25, 'cir', 'The 1980 blast zone still shows north of the crater as thinner vegetation.'],
@@ -233,15 +233,16 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 const hexRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-const fmtLat = v => Math.abs(v).toFixed(4) + '°' + (v >= 0 ? 'N' : 'S');
-const fmtLon = v => Math.abs(v).toFixed(4) + '°' + (v >= 0 ? 'E' : 'W');
+const fmtLat = v => Math.abs(v).toFixed(4) + '° ' + (v >= 0 ? 'N' : 'S');
+const fmtLon = v => Math.abs(v).toFixed(4) + '° ' + (v >= 0 ? 'E' : 'W');
 const fmtLL = ll => fmtLat(ll[1]) + ' ' + fmtLon(ll[0]);
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const fmtDate = d => d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+const fmtTime = d => String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' UTC';
 const wrapLon = v => ((v + 540) % 360) - 180;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function toast(msg, ok) {
-  const t = h('div', { class: 'toast' + (ok ? ' ok' : ''), role: 'status' }, msg);
+  const t = h('div', { class: 'toast glass' + (ok ? ' ok' : ''), role: 'status' }, msg);
   $('#toasts').append(t);
   setTimeout(() => t.remove(), ok ? 3800 : 8000);
 }
@@ -249,7 +250,7 @@ function setStatus(msg) { const s = $('#status'); s.hidden = !msg; s.textContent
 
 if (!window.ol || !window.GeoTIFF) {
   $('#name').textContent = 'Map library did not load';
-  $('#blurb').textContent = 'This page pulls its map library and all imagery from the internet. Check the connection and reload.';
+  $('#blurb').textContent = 'The map library and the imagery both load from the internet. Check the connection and reload.';
   return;
 }
 
@@ -649,8 +650,8 @@ async function chooseNextScene(cur, endedAtBottom) {
   if (pending) {
     const t = pending; pending = null;
     const passes = await findPasses(t.lon, t.lat);
-    if (passes.length) { const sc = sceneAt(passes[0], t.place || null, t.lon, t.lat); sc.note = 'Around ' + fmtLL([t.lon, t.lat]) + '.'; return sc; }
-    toast('No clear Sentinel-2 pass found at ' + fmtLL([t.lon, t.lat]) + ' in the last 18 months. Flying somewhere else.');
+    if (passes.length) { const sc = sceneAt(passes[0], t.place || null, t.lon, t.lat); return sc; }
+    toast('No clear Sentinel-2 pass at ' + fmtLL([t.lon, t.lat]) + ' in the last 18 months. Moving on to another place.');
   }
   if (cur && P.after === 'next') {
     try { const sc = await sceneNextDoor(cur, endedAtBottom); if (sc) return sc; } catch (e) { /* fall through to a jump */ }
@@ -683,7 +684,7 @@ async function prepareNext(newScene) {
   } catch (err) {
     if (tok !== next.token) return;
     next.state = 'failed'; next.retryAt = performance.now() + 6000;
-    if (!slots[act].scene) setStatus('Could not load a scene (' + ((err && err.message) || err) + '). Trying again…');
+    if (!slots[act].scene) setStatus('Could not load a scene (' + ((err && err.message) || err) + '). Trying again.');
   }
 }
 function cancelNext() { next.token++; next.state = null; next.force = false; }
@@ -733,7 +734,7 @@ function tick(now) {
   if (next.state === null && (left < speed() * CFG.preloadSeconds || next.force)) prepareNext(next.force);
   else if (next.state === 'failed' && now > next.retryAt) next.state = null;
   else if (next.state === 'ready' && (left <= 0 || next.force)) swap();
-  if (left <= 0 && next.state === 'working' && now - hudT > 0) setStatus('Loading the next scene…');
+  if (left <= 0 && next.state === 'working' && now - hudT > 0) setStatus('Loading the next scene');
 
   if (now - hudT > 200) { hudT = now; liveHud(a); }
 }
@@ -743,15 +744,15 @@ const landSource = new ol.source.Vector(), markSource = new ol.source.Vector();
 const mini = new ol.Map({
   target: 'mini-map', controls: [], interactions: [],
   layers: [
-    new ol.layer.Vector({ source: landSource, style: { 'fill-color': '#22303a' } }),
+    new ol.layer.Vector({ source: landSource, style: { 'fill-color': '#1b2650' } }),
     new ol.layer.Tile({ source: new ol.source.XYZ({ url: CFG.miniTiles, maxZoom: 12, transition: 150 }) }),
-    new ol.layer.Vector({ source: landSource, style: { 'stroke-color': 'rgba(231,228,219,.42)', 'stroke-width': 0.7 } }),
+    new ol.layer.Vector({ source: landSource, style: { 'stroke-color': 'rgba(243,246,255,.42)', 'stroke-width': 0.7 } }),
     new ol.layer.Vector({
       source: markSource,
       style: [
-        { filter: ['==', ['get', 'kind'], 'footprint'], style: { 'stroke-color': 'rgba(231,228,219,.7)', 'stroke-width': 1, 'fill-color': 'rgba(5,8,11,.25)' } },
-        { filter: ['==', ['get', 'kind'], 'plan'], style: { 'stroke-color': 'rgba(231,228,219,.5)', 'stroke-width': 1 } },
-        { filter: ['==', ['get', 'kind'], 'done'], style: { 'stroke-color': '#ffb547', 'stroke-width': 2 } },
+        { filter: ['==', ['get', 'kind'], 'footprint'], style: { 'stroke-color': 'rgba(243,246,255,.7)', 'stroke-width': 1, 'fill-color': 'rgba(5,8,23,.25)' } },
+        { filter: ['==', ['get', 'kind'], 'plan'], style: { 'stroke-color': 'rgba(243,246,255,.5)', 'stroke-width': 1 } },
+        { filter: ['==', ['get', 'kind'], 'done'], style: { 'stroke-color': '#8cc4ff', 'stroke-width': 2.5 } },
         { filter: ['==', ['get', 'kind'], 'box'], style: { 'stroke-color': '#ffffff', 'stroke-width': 1.5, 'fill-color': 'rgba(255,255,255,.16)' } },
       ],
     }),
@@ -765,7 +766,7 @@ fetch(CFG.countries).then(r => r.json()).then(topo => {
   feats.forEach(f => f.getGeometry().transform('EPSG:4326', 'EPSG:3857'));
   landSource.addFeatures(feats);
   const sc = slots[act].scene;
-  if (sc && !sc.place) { const name = sceneCountry(sc); if (name) { sc.label = name; $('#name').textContent = name; document.title = name + ' - Sentinel Flyover'; } }
+  if (sc && !sc.place) { const name = sceneCountry(sc); if (name) { sc.label = name; $('#name').textContent = name; document.title = name + ', Sentinel Flyover'; } }
 }).catch(() => {});
 function countryAt(ll) {
   if (!countries) return null;
@@ -807,9 +808,9 @@ function liveHud(a) {
   let done = a.s; for (let i = 0; i < a.legIdx; i++) done += sc.legs[i].total;
   const frac = clamp(done / sc.legs.total, 0, 1), secs = (sc.legs.total - done) / speed();
   $('#progress i').style.width = (frac * 100).toFixed(1) + '%';
-  $('#plan-a').textContent = Math.round(frac * 100) + '% of scene';
-  $('#plan-b').textContent = !P.playing ? 'paused' : secs > 90 ? Math.round(secs / 60) + ' min left' : Math.max(0, Math.round(secs)) + ' s left';
-  $('#kicker').textContent = (country ? country + '  ·  ' : '') + fmtLL(ll);
+  $('#plan-a').textContent = Math.round(frac * 100) + '% of this scene';
+  $('#plan-b').textContent = !P.playing ? 'Paused' : secs > 90 ? Math.round(secs / 60) + ' min left' : Math.max(0, Math.round(secs)) + ' s left';
+  $('#kicker').textContent = (country && country !== sc.label ? country + ', ' : '') + fmtLL(ll);
   $('#m-speed').textContent = Math.round(speed() * 3.6).toLocaleString('en-US') + ' km/h';
 }
 const sceneCountry = sc => { const c = sc.item.properties['proj:centroid'], b = sc.item.bbox; return countryAt(c ? [c.lon, c.lat] : b ? [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] : [0, 0]); };
@@ -823,22 +824,23 @@ function showSceneHud(sc) {
   blurb.classList.remove('gone'); clearTimeout(blurbTimer);
   blurbTimer = setTimeout(() => blurb.classList.add('gone'), 30000);
   const sat = (p.platform || '').replace('sentinel-', 'Sentinel-').replace(/[abc]$/, s => s.toUpperCase());
+  $('#date').textContent = fmtDate(d) + ', ' + fmtTime(d);
   const meta = $('#meta'); meta.textContent = '';
   const cell = (k, v, id) => meta.append(h('span', { id }, h('b', {}, k), v));
-  cell('Acquired', fmtDate(d)); cell('By', sat); cell('Tile', tile);
-  cell('Cloud', p['eo:cloud_cover'] != null ? p['eo:cloud_cover'].toFixed(1) + '%' : '?');
+  cell('Satellite', sat); cell('Tile', tile);
+  cell('Cloud', p['eo:cloud_cover'] != null ? p['eo:cloud_cover'].toFixed(1) + '%' : 'not reported');
   cell('View', MODE[P.modeId].name, 'm-view-cell'); cell('Ground speed', '', 'm-speed-cell');
   $('#m-speed-cell').append(h('i', { id: 'm-speed', style: 'font-style:normal' }));
   $('#m-view-cell').lastChild.textContent = MODE[P.modeId].name;
-  document.title = sc.label + ' · Sentinel Flyover';
+  document.title = sc.label + ', Sentinel Flyover';
   updateCredit(sc);
 }
 
 /* ================= credit, legend and map overlay ================= */
-const OSM_CREDIT = '  ·  Map overlay © OpenStreetMap contributors, rendering © EOX';
+const OSM_CREDIT = '; map overlay © OpenStreetMap contributors, rendering © EOX';
 function updateCredit(sc) {
   sc = sc || slots[act].scene;
-  $('#credit').textContent = sc ? 'Contains modified Copernicus Sentinel data ' + sc.item.properties.datetime.slice(0, 4) + (P.ov !== 'off' ? OSM_CREDIT : '') : '';
+  $('#credit').textContent = sc ? 'Contains modified Copernicus Sentinel data ' + sc.item.properties.datetime.slice(0, 4) + ', processed by ESA; scene catalog and files by Element 84 on AWS; locator map Sentinel-2 cloudless 2020 by EOX' + (P.ov !== 'off' ? OSM_CREDIT : '') : '';
 }
 const fmtTick = v => String(Math.abs(v) < 10 ? +v.toFixed(2) : Math.round(v));
 /* The colour key for index and class views. Band composites need none. */
@@ -879,7 +881,7 @@ function applyOverlay() {
 
 /* ================= controls ================= */
 function renderControls() {
-  $('#b-play').textContent = P.playing ? 'Pause' : 'Play';
+  $('#b-play').textContent = P.playing ? 'Pause' : 'Fly on';
   $('#paused').hidden = P.playing;
   $('#o-speed').textContent = CFG.speeds[P.speedIdx] + '×';
   $('#o-res').textContent = RES() + ' m' + (RES() === 10 ? ' native' : RES() < 10 ? ' enlarged' : '');
@@ -915,11 +917,11 @@ async function setMode(id) {
   if (!a.scene) return;
   cancelNext();                                                              // anything staged was dressed in the old view
   a.modeId = id;
-  setStatus('Switching to ' + MODE[id].name + '…');
+  setStatus('Switching to ' + MODE[id].name);
   try { await dressSlot(a); } catch (err) { toast('Could not show ' + MODE[id].name + ' here (' + err.message + ').'); }
   setStatus('');
 }
-function skipScene() { cancelNext(); next.force = true; setStatus('Finding the next scene…'); }
+function skipScene() { cancelNext(); next.force = true; setStatus('Finding the next scene'); }
 function flyTo(lon, lat, place) { pending = { lon, lat, place: place || null }; skipScene(); }
 function toggleFull() {
   try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* not available here */ }
@@ -1214,9 +1216,10 @@ function blockCache(job, sched) {
 }
 
 /* ---- the footer ---- */
-const FONT = { display: '"Barlow Condensed", "Arial Narrow", Arial, sans-serif', body: '"Barlow Semi Condensed", Arial, sans-serif', data: '"JetBrains Mono", Menlo, Consolas, monospace' };
+const FONT = '"Jost", "Futura", "Century Gothic", "Segoe UI", sans-serif';
+const INK = { space: '#050817', midnight: '#0e1633', star: '#f3f6ff', nebula: '#a8b2d6', select: '#8cc4ff' };
 async function loadFonts() {
-  try { await Promise.race([Promise.all(['600 40px "Barlow Condensed"', '400 20px "Barlow Semi Condensed"', '600 20px "Barlow Semi Condensed"', '400 16px "JetBrains Mono"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 4000))]); } catch (e) { /* system fonts then */ }
+  try { await Promise.race([Promise.all(['300 40px "Jost"', '400 20px "Jost"', '500 20px "Jost"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 4000))]); } catch (e) { /* system fonts then */ }
 }
 function footerLayout(o) {
   const fh = o.fh, pad = Math.round(fh * 0.1), L = fh - Math.round(pad * 1.2), gap = Math.round(pad * 0.6);
@@ -1237,6 +1240,15 @@ async function tileThumb(job, N) {
   return cv;
 }
 const roundBox = (c, x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
+/* the product mark: an aperture with a slit of spectrum across it */
+const SPECTRUM = [[0, '#5b4dff'], [0.22, '#3d7dff'], [0.42, '#2fd08a'], [0.62, '#ffd23f'], [0.82, '#ff5a44'], [1, '#8c1d45']];
+function spectrumFill(c, x0, x1) { const g = c.createLinearGradient(x0, 0, x1, 0); for (const [t, col] of SPECTRUM) g.addColorStop(t, col); return g; }
+function drawMark(c, x, y, size) {
+  c.save(); c.translate(x, y); c.scale(size / 24, size / 24);
+  c.beginPath(); c.arc(12, 12, 10.2, 0, Math.PI * 2); c.strokeStyle = INK.star; c.lineWidth = 1.8; c.stroke();
+  roundBox(c, 5.4, 10.4, 13.2, 3.2, 1.6); c.fillStyle = spectrumFill(c, 5.4, 18.6); c.fill();
+  c.restore();
+}
 /* A small map of the region (Natural Earth country outlines, public domain) with the tile marked. */
 function drawWorldInset(c, job, x, y, L, fh) {
   const E = job.scene.extent, toLL = q => ol.proj.transform(q, job.scene.code, 'EPSG:4326');
@@ -1244,9 +1256,9 @@ function drawWorldInset(c, job, x, y, L, fh) {
   const half = 14, k = L / (2 * half), cos = Math.max(0.2, Math.cos(lat0 * Math.PI / 180));
   const px = (lon, lat) => [x + L / 2 + ((lon - lon0) * cos) * k, y + L / 2 - (lat - lat0) * k];
   c.save();
-  roundBox(c, x + 0.5, y + 0.5, L - 1, L - 1, Math.round(L * 0.04)); c.fillStyle = '#0c141c'; c.fill(); c.clip();
+  roundBox(c, x + 0.5, y + 0.5, L - 1, L - 1, Math.round(L * 0.04)); c.fillStyle = '#0b1131'; c.fill(); c.clip();
   if (countries) {
-    c.fillStyle = '#25323d'; c.strokeStyle = 'rgba(231,228,219,.32)'; c.lineWidth = Math.max(0.6, fh / 300); c.lineJoin = 'round';
+    c.fillStyle = '#26336a'; c.strokeStyle = 'rgba(243,246,255,.34)'; c.lineWidth = Math.max(0.6, fh / 300); c.lineJoin = 'round';
     const span = half / cos + 2;
     for (const ct of countries) {
       const g = ct.geom, polys = g.getType() === 'Polygon' ? [g.getCoordinates()] : g.getType() === 'MultiPolygon' ? g.getCoordinates() : [];
@@ -1265,64 +1277,59 @@ function drawWorldInset(c, job, x, y, L, fh) {
   }
   const corners = [[E[0], E[1]], [E[2], E[1]], [E[2], E[3]], [E[0], E[3]]].map(q => { const ll = toLL(q); return px(ll[0], ll[1]); });
   c.beginPath(); corners.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
-  c.fillStyle = 'rgba(255,181,71,.35)'; c.fill(); c.strokeStyle = '#ffb547'; c.lineWidth = Math.max(1.5, fh / 120); c.stroke();
+  c.fillStyle = 'rgba(140,196,255,.35)'; c.fill(); c.strokeStyle = INK.select; c.lineWidth = Math.max(1.5, fh / 120); c.stroke();
   const m = px(lon0, lat0);                                                                  // a ring so the spot reads even where the tile is tiny
-  c.beginPath(); c.arc(m[0], m[1], L * 0.075, 0, Math.PI * 2); c.strokeStyle = 'rgba(255,181,71,.8)'; c.lineWidth = Math.max(1, fh / 180); c.stroke();
+  c.beginPath(); c.arc(m[0], m[1], L * 0.075, 0, Math.PI * 2); c.strokeStyle = 'rgba(140,196,255,.85)'; c.lineWidth = Math.max(1, fh / 180); c.stroke();
   c.restore();
-  roundBox(c, x + 0.5, y + 0.5, L - 1, L - 1, Math.round(L * 0.04)); c.strokeStyle = '#3a4754'; c.lineWidth = 1; c.stroke();
+  roundBox(c, x + 0.5, y + 0.5, L - 1, L - 1, Math.round(L * 0.04)); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1; c.stroke();
 }
 async function drawStaticFooter(job) {
   const o = job.o, lay = footerLayout(o), cv = document.createElement('canvas');
   cv.width = o.W; cv.height = lay.fh;
   const c = cv.getContext('2d'), fh = lay.fh, pad = lay.pad, x = pad;
-  c.fillStyle = '#0a0f14'; c.fillRect(0, 0, o.W, fh);
-  c.fillStyle = '#27333e'; c.fillRect(0, 0, o.W, Math.max(1, Math.round(fh / 180)));
+  const sky = c.createLinearGradient(0, 0, 0, fh); sky.addColorStop(0, INK.midnight); sky.addColorStop(1, INK.space);
+  c.fillStyle = sky; c.fillRect(0, 0, o.W, fh);
   c.textBaseline = 'alphabetic';
-  c.font = '600 ' + Math.round(fh * 0.055) + 'px ' + FONT.body; c.fillStyle = '#9aa5b0';
-  try { c.letterSpacing = Math.round(fh * 0.016) + 'px'; } catch (e) { /* older canvas */ }
-  c.fillText('SENTINEL FLYOVER', x, fh * 0.2);
-  try { c.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
-  let ts = Math.round(fh * 0.25);                                                           // the title, shrunk to fit
-  c.font = '600 ' + ts + 'px ' + FONT.display;
-  while (ts > fh * 0.12 && c.measureText(job.title).width > lay.textW) { ts--; c.font = '600 ' + ts + 'px ' + FONT.display; }
-  c.fillStyle = '#e7e4db'; c.fillText(job.title, x - ts * 0.03, fh * 0.635);
-  let ms = Math.round(fh * 0.075);                                                          // the details line, shrunk to fit
-  const metaW = size => { let w = 0; for (const [k, v] of job.meta) { c.font = '400 ' + size + 'px ' + FONT.data; w += c.measureText(k + ' ').width; c.font = '500 ' + size + 'px ' + FONT.data; w += c.measureText(v + '   ').width; } return w; };
-  while (ms > fh * 0.05 && metaW(ms) > lay.textW) ms--;
-  let mx = x;
-  for (const [k, v] of job.meta) {
-    c.font = '400 ' + ms + 'px ' + FONT.data; c.fillStyle = '#9aa5b0'; c.fillText(k, mx, fh * 0.79); mx += c.measureText(k + ' ').width;
-    c.font = '500 ' + ms + 'px ' + FONT.data; c.fillStyle = '#e7e4db'; c.fillText(v, mx, fh * 0.79); mx += c.measureText(v + '   ').width;
-  }
-  let cs = Math.round(fh * 0.078);                                                          // the moving coordinates line: size it once for the longest country name it will show
-  const sample = (job.fallbackCountry || 'United States of America') + '  ·  88.8888°S 188.8888°W';
-  c.font = '500 ' + cs + 'px ' + FONT.data;
-  while (cs > fh * 0.05 && c.measureText(sample).width > lay.textW) { cs--; c.font = '500 ' + cs + 'px ' + FONT.data; }
-  job.coordFont = '500 ' + cs + 'px ' + FONT.data;
-  c.font = '400 ' + Math.round(fh * 0.058) + 'px ' + FONT.data; c.fillStyle = '#c9c6bd';
-  c.fillText('Contains modified Copernicus Sentinel data ' + job.year, x, fh * 0.92);
+  const ns = Math.round(fh * 0.078), mk = Math.round(fh * 0.1);                              // the product mark and name
+  drawMark(c, x, fh * 0.185 - mk / 2, mk);
+  c.font = '500 ' + ns + 'px ' + FONT; c.fillStyle = INK.star; c.fillText('Sentinel Flyover', x + mk * 1.35, fh * 0.185 + ns * 0.34);
+  let ts = Math.round(fh * 0.24);                                                           // the title, shrunk to fit
+  c.font = '300 ' + ts + 'px ' + FONT;
+  while (ts > fh * 0.12 && c.measureText(job.title).width > lay.textW) { ts--; c.font = '300 ' + ts + 'px ' + FONT; }
+  c.fillStyle = INK.star; c.fillText(job.title, x - ts * 0.03, fh * 0.475);
+  const line = job.meta.map(m => m[1]).join(', ');                                          // date, satellite and view, shrunk to fit
+  let ms = Math.round(fh * 0.082); c.font = '400 ' + ms + 'px ' + FONT;
+  while (ms > fh * 0.05 && c.measureText(line).width > lay.textW) { ms--; c.font = '400 ' + ms + 'px ' + FONT; }
+  c.fillText(line, x, fh * 0.64);
+  let cs = Math.round(fh * 0.082);                                                          // the moving coordinates line: size it once for the longest country name it will show
+  const sample = (job.fallbackCountry || 'United States of America') + ', 88.8888° S 188.8888° W';
+  c.font = '400 ' + cs + 'px ' + FONT;
+  while (cs > fh * 0.05 && c.measureText(sample).width > lay.textW) { cs--; c.font = '400 ' + cs + 'px ' + FONT; }
+  job.coordFont = '400 ' + cs + 'px ' + FONT;
+  c.font = '400 ' + Math.round(fh * 0.062) + 'px ' + FONT; c.fillStyle = INK.nebula;
+  c.fillText('Contains modified Copernicus Sentinel data ' + job.year, x, fh * 0.91);
   drawWorldInset(c, job, lay.wx, lay.ly - o.Hm, lay.L, fh);
   // the tile locator: this tile's own picture, its outline and the route this clip will fly
   const lx = lay.lx, ly = lay.ly - o.Hm, L = lay.L, plan = job.plan, s = L / Math.max(plan.GW, plan.GH);
   const ox = lx + (L - plan.GW * s) / 2, oy = ly + (L - plan.GH * s) / 2;
   job.loc = { s, ox, oy: oy + o.Hm };
   c.save();
-  roundBox(c, lx + 0.5, ly + 0.5, L - 1, L - 1, Math.round(L * 0.04)); c.fillStyle = '#121a22'; c.fill(); c.clip();
+  roundBox(c, lx + 0.5, ly + 0.5, L - 1, L - 1, Math.round(L * 0.04)); c.fillStyle = '#0b1131'; c.fill(); c.clip();
   try {
     const thumb = await tileThumb(job, Math.max(32, Math.round(Math.max(plan.GW, plan.GH) * s * 2)));   // read at twice the size and let the canvas average it down
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(thumb, ox, oy, plan.GW * s, plan.GH * s);
-    c.fillStyle = 'rgba(5,8,11,.18)'; c.fillRect(lx, ly, L, L);                               // a touch darker so the route reads on snow and cloud
+    c.fillStyle = 'rgba(5,8,23,.18)'; c.fillRect(lx, ly, L, L);                               // a touch darker so the route reads on snow and cloud
   } catch (e) { /* the outline still shows where the clip is */ }
   c.restore();
-  roundBox(c, lx + 0.5, ly + 0.5, L - 1, L - 1, Math.round(L * 0.04)); c.strokeStyle = '#3a4754'; c.lineWidth = 1; c.stroke();
+  roundBox(c, lx + 0.5, ly + 0.5, L - 1, L - 1, Math.round(L * 0.04)); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1; c.stroke();
   const fp = job.scene.footprint, E = job.scene.extent, r = plan.r;
-  c.strokeStyle = 'rgba(231,228,219,.55)'; c.lineWidth = Math.max(1, fh / 160);
+  c.strokeStyle = 'rgba(243,246,255,.55)'; c.lineWidth = Math.max(1, fh / 160);
   const ring = fp && fp.getType() === 'Polygon' ? fp.getCoordinates()[0] : fp && fp.getType() === 'MultiPolygon' ? fp.getCoordinates()[0][0] : ol.geom.Polygon.fromExtent(E).getCoordinates()[0];
   c.beginPath(); ring.forEach((q, i) => { const px = ox + (q[0] - E[0]) / r * s, py = oy + (E[3] - q[1]) / r * s; i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.closePath(); c.stroke();
   const every = Math.max(1, Math.floor(plan.frames / 600));                                // the route this clip will fly
   const route = () => { c.beginPath(); for (let k = 0; k < plan.frames; k += every) { const px = ox + (plan.pos[2 * k] + plan.hw) * s, py = oy + (plan.pos[2 * k + 1] + plan.hh) * s; k ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); };
   c.lineJoin = 'round';
-  c.strokeStyle = 'rgba(5,8,11,.6)'; c.lineWidth = Math.max(2, fh / 70); route();
+  c.strokeStyle = 'rgba(5,8,23,.6)'; c.lineWidth = Math.max(2, fh / 70); route();
   c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = Math.max(1, fh / 200); route();
   return cv;
 }
@@ -1331,17 +1338,17 @@ function drawLiveFooter(ctx, job, k) {
   const cx = plan.pos[2 * k] + plan.hw, cy = plan.pos[2 * k + 1] + plan.hh;
   const ll = ol.proj.transform([E[0] + cx * r, E[3] - cy * r], job.scene.code, 'EPSG:4326');
   if (k % job.fps === 0 || job.country === undefined) job.country = countryAt(ll) || job.fallbackCountry || '';
-  ctx.font = job.coordFont; ctx.fillStyle = '#ffb547'; ctx.textBaseline = 'alphabetic';
-  ctx.fillText((job.country ? job.country + '  ·  ' : '') + fmtLL(ll), lay.pad, o.Hm + fh * 0.345);
+  ctx.font = job.coordFont; ctx.fillStyle = INK.nebula; ctx.textBaseline = 'alphabetic';
+  ctx.fillText((job.country && job.country !== job.title ? job.country + ', ' : '') + fmtLL(ll), lay.pad, o.Hm + fh * 0.755);
   const { s, ox, oy } = job.loc;
-  ctx.strokeStyle = '#ffb547'; ctx.lineWidth = Math.max(1.5, fh / 110); ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK.select; ctx.lineWidth = Math.max(1.5, fh / 110); ctx.lineJoin = 'round';
   const step = Math.max(1, Math.floor(k / 400));
   ctx.beginPath(); ctx.moveTo(ox + (plan.pos[0] + plan.hw) * s, oy + (plan.pos[1] + plan.hh) * s);
   for (let i = step; i <= k; i += step) ctx.lineTo(ox + (plan.pos[2 * i] + plan.hw) * s, oy + (plan.pos[2 * i + 1] + plan.hh) * s);
   ctx.lineTo(ox + cx * s, oy + cy * s); ctx.stroke();
   const bw = Math.max(3, plan.hw * 2 * s), bh = Math.max(3, plan.hh * 2 * s), bx = ox + cx * s - bw / 2, by = oy + cy * s - bh / 2;
   ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(bx, by, bw, bh);
-  ctx.strokeStyle = 'rgba(5,8,11,.75)'; ctx.lineWidth = Math.max(2.5, fh / 80); ctx.strokeRect(bx, by, bw, bh);   // a dark edge so the frame box shows on bright snow
+  ctx.strokeStyle = 'rgba(5,8,23,.75)'; ctx.lineWidth = Math.max(2.5, fh / 80); ctx.strokeRect(bx, by, bw, bh);   // a dark edge so the frame box shows on bright snow
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.2, fh / 150); ctx.strokeRect(bx, by, bw, bh);
 }
 
@@ -1349,51 +1356,57 @@ function drawLiveFooter(ctx, job, k) {
 /* For index and class views, a key in the top corner of the picture, drawn once per clip. */
 function legendCanvas(spec, W) {
   const li = legendFor(spec); if (!li) return null;
-  const u = W / 1080, w = Math.round(330 * u), pad = Math.round(12 * u);
+  const u = W / 1080, w = Math.round(360 * u), pad = Math.round(16 * u);
   const rows = li.kind === 'scl' ? Math.ceil((SCL.length - 1) / 2) : 0;
-  const hgt = Math.round(li.kind === 'scl' ? 44 * u + rows * 19 * u : 86 * u);
+  const hgt = Math.round(li.kind === 'scl' ? 50 * u + rows * 21 * u : 100 * u);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt;
   const c = cv.getContext('2d');
-  roundBox(c, 0.5, 0.5, w - 1, hgt - 1, 5 * u); c.fillStyle = 'rgba(12,17,22,.86)'; c.fill(); c.strokeStyle = '#27333e'; c.lineWidth = 1; c.stroke();
-  c.textBaseline = 'alphabetic'; c.fillStyle = '#e7e4db'; c.font = '600 ' + Math.round(21 * u) + 'px ' + FONT.display;
-  c.fillText(li.name.toUpperCase(), pad, 26 * u);
+  roundBox(c, 0.5, 0.5, w - 1, hgt - 1, 20 * u); c.fillStyle = 'rgba(14,22,51,.84)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.24)'; c.lineWidth = 1; c.stroke();
+  c.textBaseline = 'alphabetic'; c.fillStyle = INK.star; c.font = '500 ' + Math.round(20 * u) + 'px ' + FONT;
+  c.fillText(li.name, pad, 29 * u);
   if (li.kind === 'scl') {
-    c.font = '400 ' + Math.round(13 * u) + 'px ' + FONT.body;
+    c.font = '400 ' + Math.round(14 * u) + 'px ' + FONT;
     SCL.slice(1).forEach((cl, i) => {
-      const x = pad + (i % 2) * (w / 2 - 4 * u), y = 48 * u + Math.floor(i / 2) * 19 * u;
-      c.fillStyle = cl[1]; c.fillRect(x, y - 10 * u, 10 * u, 10 * u);
-      c.fillStyle = '#e7e4db'; c.fillText(cl[0].replace('Saturated or defective', 'Saturated').replace(', medium probability', ', medium').replace(', high probability', ', high'), x + 15 * u, y);
+      const x = pad + (i % 2) * (w / 2 - 6 * u), y = 54 * u + Math.floor(i / 2) * 21 * u;
+      roundBox(c, x, y - 10 * u, 10 * u, 10 * u, 3 * u); c.fillStyle = cl[1]; c.fill();
+      c.fillStyle = INK.star; c.fillText(cl[0].replace('Saturated or defective', 'Saturated').replace(', medium probability', ', medium').replace(', high probability', ', high'), x + 16 * u, y);
     });
     return cv;
   }
-  c.fillStyle = '#9aa5b0'; let fs = 12 * u; c.font = '400 ' + fs + 'px ' + FONT.data;
-  while (fs > 8 * u && c.measureText(li.formula).width > w - pad * 2) { fs -= 0.5; c.font = '400 ' + fs + 'px ' + FONT.data; }
-  c.fillText(li.formula, pad, 44 * u);
+  c.fillStyle = INK.nebula; let fs = 13.5 * u; c.font = '400 ' + fs + 'px ' + FONT;
+  while (fs > 8 * u && c.measureText(li.formula).width > w - pad * 2) { fs -= 0.5; c.font = '400 ' + fs + 'px ' + FONT; }
+  c.fillText(li.formula, pad, 49 * u);
   const bw = w - pad * 2, g = c.createLinearGradient(pad, 0, pad + bw, 0);
   for (const [v, col] of li.ramp) g.addColorStop((v - li.lo) / (li.hi - li.lo), col);
-  c.fillStyle = g; c.fillRect(pad, 52 * u, bw, 10 * u);
-  c.fillStyle = '#e7e4db'; c.font = '400 ' + Math.round(12.5 * u) + 'px ' + FONT.data;
-  c.textAlign = 'left'; c.fillText(fmtTick(li.lo) + li.unit, pad, 78 * u);
-  if (li.lo < 0 && li.hi > 0) { c.textAlign = 'center'; c.fillText('0', pad + bw * (-li.lo / (li.hi - li.lo)), 78 * u); }
-  c.textAlign = 'right'; c.fillText(fmtTick(li.hi) + li.unit, pad + bw, 78 * u);
+  roundBox(c, pad, 59 * u, bw, 10 * u, 5 * u); c.fillStyle = g; c.fill();
+  c.fillStyle = INK.star; c.font = '400 ' + Math.round(13.5 * u) + 'px ' + FONT;
+  c.textAlign = 'left'; c.fillText(fmtTick(li.lo) + li.unit, pad, 87 * u);
+  if (li.lo < 0 && li.hi > 0) { c.textAlign = 'center'; c.fillText('0', pad + bw * (-li.lo / (li.hi - li.lo)), 87 * u); }
+  c.textAlign = 'right'; c.fillText(fmtTick(li.hi) + li.unit, pad + bw, 87 * u);
   return cv;
 }
-/* The closing card: the last frame dimmed, with the place, when and how it was seen, and the credit. */
+/* The closing card: the last frame sinks into a star field, with the place, when and how it was seen, and the credit. */
+const STARS = (() => { let n = 7; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647; return Array.from({ length: 170 }, () => [rnd(), rnd(), 0.5 + rnd() * rnd() * 1.8, 0.25 + rnd() * 0.65]); })();
 function drawEndCard(c, o, a, info) {
   const W = o.W, H = o.H, u = Math.min(W, H) / 1080, cx = W / 2, maxW = W - 120 * u;
   c.save();
-  c.globalAlpha = a * 0.86; c.fillStyle = '#05080b'; c.fillRect(0, 0, W, H);
+  const sky = c.createRadialGradient(W * 0.72, H * 0.18, 0, W * 0.5, H * 0.55, Math.hypot(W, H) * 0.75);
+  sky.addColorStop(0, '#16204a'); sky.addColorStop(0.5, '#0b1131'); sky.addColorStop(1, INK.space);
+  c.globalAlpha = a * 0.94; c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#eef2ff';
+  for (const [x, y, r, b] of STARS) { c.globalAlpha = a * b; c.beginPath(); c.arc(x * W, y * H, r * u, 0, Math.PI * 2); c.fill(); }
   c.globalAlpha = a; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  const fit = (text, size, min, weight, face) => { let f = size; do { c.font = weight + ' ' + f + 'px ' + face; if (c.measureText(text).width <= maxW || f <= min) break; f -= 1; } while (true); return f; };
-  let y = H / 2 - 70 * u;
-  c.font = '600 ' + Math.round(26 * u) + 'px ' + FONT.body; c.fillStyle = '#9aa5b0';
-  try { c.letterSpacing = Math.round(6 * u) + 'px'; } catch (e) { /* older canvas */ }
-  c.fillText('SENTINEL FLYOVER', cx, y);
-  try { c.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
-  y += 92 * u; fit(info.title, Math.round(96 * u), Math.round(36 * u), 600, FONT.display); c.fillStyle = '#e7e4db'; c.fillText(info.title, cx, y);
-  y += 52 * u; fit(info.where, Math.round(26 * u), Math.round(14 * u), 500, FONT.data); c.fillStyle = '#ffb547'; c.fillText(info.where, cx, y);
-  y += 42 * u; fit(info.meta, Math.round(22 * u), Math.round(12 * u), 400, FONT.data); c.fillStyle = '#9aa5b0'; c.fillText(info.meta, cx, y);
-  y += 60 * u; fit(info.credit, Math.round(20 * u), Math.round(11 * u), 400, FONT.data); c.fillStyle = 'rgba(231,228,219,.9)'; c.fillText(info.credit, cx, y);
+  const fit = (text, size, min, weight) => { let f = size; do { c.font = weight + ' ' + f + 'px ' + FONT; if (c.measureText(text).width <= maxW || f <= min) break; f -= 1; } while (true); return f; };
+  let y = H / 2 - 120 * u;
+  const ns = Math.round(30 * u), mk = 38 * u; c.font = '500 ' + ns + 'px ' + FONT;
+  const nw = c.measureText('Sentinel Flyover').width, x0 = cx - (mk * 1.3 + nw) / 2;
+  drawMark(c, x0, y - ns * 0.34 - mk / 2, mk);
+  c.textAlign = 'left'; c.fillStyle = INK.star; c.fillText('Sentinel Flyover', x0 + mk * 1.3, y); c.textAlign = 'center';
+  y += 120 * u; fit(info.title, Math.round(100 * u), Math.round(36 * u), 300); c.fillStyle = INK.star; c.fillText(info.title, cx, y);
+  y += 34 * u; const rw = 220 * u; roundBox(c, cx - rw / 2, y, rw, Math.max(2, 4 * u), 2 * u); c.fillStyle = spectrumFill(c, cx - rw / 2, cx + rw / 2); c.fill();
+  y += 58 * u; fit(info.where, Math.round(30 * u), Math.round(14 * u), 400); c.fillStyle = INK.star; c.fillText(info.where, cx, y);
+  y += 44 * u; fit(info.meta, Math.round(27 * u), Math.round(12 * u), 400); c.fillStyle = INK.nebula; c.fillText(info.meta, cx, y);
+  y += 64 * u; fit(info.credit, Math.round(22 * u), Math.round(11 * u), 400); c.fillStyle = INK.nebula; c.fillText(info.credit, cx, y);
   c.restore();
 }
 
@@ -1493,7 +1506,7 @@ async function renderClip(job, onProgress) {
       for (let k = 0; k < n; k++) {
         if (err) throw err;
         if (REC.stop) { if (enc) enc.close(); await dropSink(sink); return null; }
-        if (more && k === Math.max(0, n - FADE)) { onProgress(done / total, 'Finding the tile next door…'); fadeOut = !!(await nextP); }
+        if (more && k === Math.max(0, n - FADE)) { onProgress(done / total, 'Finding the tile next door'); fadeOut = !!(await nextP); }
         cache.pump(k);
         const x0 = plan.pos[2 * k], y0 = plan.pos[2 * k + 1];
         for (let by = Math.floor(y0 / B); by <= Math.floor((y0 + o.Hm - 1) / B); by++) {
@@ -1502,7 +1515,7 @@ async function renderClip(job, onProgress) {
           }
         }
         const fade = Math.min(1, done > 0 ? (k + 1) / FADE : 1, fadeOut ? (n - k) / FADE : 1);
-        if (fade < 1) { ctx.globalAlpha = 1 - fade; ctx.fillStyle = '#05080b'; ctx.fillRect(0, 0, o.Wm, o.Hm); ctx.globalAlpha = 1; }
+        if (fade < 1) { ctx.globalAlpha = 1 - fade; ctx.fillStyle = INK.space; ctx.fillRect(0, 0, o.Wm, o.Hm); ctx.globalAlpha = 1; }
         if (seg.legend) ctx.drawImage(seg.legend, o.W - seg.legend.width - Math.round(o.W * 0.025), Math.round(o.W * 0.025));
         ctx.drawImage(footer, 0, o.Hm);
         drawLiveFooter(ctx, seg, k);
@@ -1512,7 +1525,7 @@ async function renderClip(job, onProgress) {
         cache.evict(k);
         if (f % 8 === 0) {
           const el = (performance.now() - t0) / 1000, eta = f > 30 ? el / f * (total - f) : null;
-          onProgress(f / total, 'Frame ' + (f + 1).toLocaleString('en-US') + ' of ' + total.toLocaleString('en-US') + (segments.length > 1 ? ' (tile ' + segments.length + ')' : '') + (eta != null ? '  ·  about ' + fmtDur(eta + 1) + ' left' : ''));
+          onProgress(f / total, 'Frame ' + (f + 1).toLocaleString('en-US') + ' of ' + total.toLocaleString('en-US') + (segments.length > 1 ? ' (tile ' + segments.length + ')' : '') + (eta != null ? ', about ' + fmtDur(eta + 1) + ' left' : ''));
           await yieldUI();
         }
       }
@@ -1522,12 +1535,12 @@ async function renderClip(job, onProgress) {
       if (!seg && nextP) nextP.then(sg => { if (sg && sg.release) sg.release(); });
     }
     if (job.card && done > 0 && !REC.stop) {                                              // the closing title card
-      onProgress(1, 'Adding the closing card…');
+      onProgress(1, 'Adding the closing card');
       const base = document.createElement('canvas'); base.width = o.W; base.height = o.H; base.getContext('2d').drawImage(cv, 0, 0);
       const years = [...new Set(segments.map(sg => sg.year))].join(', '), first = segments[0], E = first.scene.extent, p0 = first.plan;
       const ll0 = ol.proj.transform([E[0] + (p0.pos[0] + p0.hw) * p0.r, E[3] - (p0.pos[1] + p0.hh) * p0.r], first.scene.code, 'EPSG:4326');
-      const info = { title: first.title, where: (first.fallbackCountry ? first.fallbackCountry + '  ·  ' : '') + fmtLL(ll0),
-        meta: first.meta.map(m => m[0] + ' ' + m[1]).join('  ·  '), credit: 'Contains modified Copernicus Sentinel data ' + years };
+      const info = { title: first.title, where: (first.fallbackCountry && first.fallbackCountry !== first.title ? first.fallbackCountry + ', ' : '') + fmtLL(ll0),
+        meta: first.meta.map(m => m[1]).join(', '), credit: 'Contains modified Copernicus Sentinel data ' + years };
       const n = gif ? 3 : Math.max(2, Math.round(CFG.endCardS * o.fps)), ramp = gif ? 2 : Math.round(o.fps * 0.4);
       for (let i = 0; i < n; i++) {
         ctx.globalAlpha = 1; ctx.drawImage(base, 0, 0);
@@ -1536,7 +1549,7 @@ async function renderClip(job, onProgress) {
       }
       done += gif ? 0 : n;
     }
-    onProgress(1, 'Finishing the file…');
+    onProgress(1, 'Finishing the file');
     let blob = null, bytes = 0;
     if (gif) {
       gif.finish();
@@ -1584,7 +1597,7 @@ async function clipJob(scene, spec, at, fit, title, o) {
   return {
     scene, spec, st, plan, o, title, fps: o.fps, step: o.step, year: p.datetime.slice(0, 4), date: p.datetime.slice(0, 10), tile: gridCode(scene.item).replace('MGRS-', ''),
     chain: chainNext,
-    meta: [['Acquired', fmtDate(new Date(p.datetime))], ['By', sat], ['View', spec.name]], sat,
+    meta: [['Date', fmtDate(new Date(p.datetime))], ['Satellite', sat], ['View', spec.name]], sat,
     fallbackCountry: sceneCountry(scene), canvas: REC.canvas,
     legend: legendCanvas(spec, o.W), card: !!P.rec.card,
   };
@@ -1617,13 +1630,13 @@ function renderRec() {
   $('#rec-places').value = r.places; $('#rec-view').value = r.view; $('#rec-fps').value = String(r.fps); $('#rec-q').value = r.q;
   const o0 = recOpts();
   const size = $('#rec-size'); size.textContent = '';
-  for (const [k, v] of Object.entries(REC_SIZES)) size.append(h('option', { value: k }, v.name + '  ·  ' + v[o0.gif ? 'gif' : 'mp4'].join(' × ')));
+  for (const [k, v] of Object.entries(REC_SIZES)) size.append(h('option', { value: k }, v.name + ', ' + v[o0.gif ? 'gif' : 'mp4'].join(' × ')));
   size.value = r.size;
   const res = $('#rec-res'); res.textContent = '';
-  for (const m of [5, 10, 20, 40]) res.append(h('option', { value: m }, m + ' m per pixel' + (m === 10 ? ' (native)' : m === 5 ? ' (enlarged)' : '')));
+  for (const m of [5, 10, 20, 40]) res.append(h('option', { value: m }, m + ' m per pixel' + (m === 10 ? ', native' : m === 5 ? ', enlarged' : '')));
   res.value = String(r.res);
   const sp = $('#rec-step'); sp.textContent = '';
-  for (const s of [1, 2, 3, 4, 6]) sp.append(h('option', { value: s }, s + ' px a frame  ·  ' + Math.round(s * o0.r * o0.fps * 3.6).toLocaleString('en-US') + ' km/h'));
+  for (const s of [1, 2, 3, 4, 6]) sp.append(h('option', { value: s }, s + ' px a frame, ' + Math.round(s * o0.r * o0.fps * 3.6).toLocaleString('en-US') + ' km/h'));
   sp.value = String(r.step);
   for (const id of ['#rec-fps-l', '#rec-fps-r', '#rec-q-l', '#rec-q-r']) $(id).hidden = o0.gif;
   const est = $('#rec-est'), lines = [], warn = [];
@@ -1645,7 +1658,7 @@ function renderRec() {
   }
   est.textContent = lines.join(' ') + (warn.length ? '  ' + warn.join(' ') : '');
   est.className = 'note' + (warn.length ? ' warn' : '');
-  $('#rec-folder-name').textContent = REC.dir ? 'Saving to: ' + REC.dir.name : (window.showDirectoryPicker ? 'No folder chosen: files download one at a time.' : 'This browser downloads files one at a time.');
+  $('#rec-folder-name').textContent = REC.dir ? 'Saving to ' + REC.dir.name : (window.showDirectoryPicker ? 'No folder chosen. Files download one at a time.' : 'This browser downloads files one at a time.');
   $('#rec-folder').hidden = !window.showDirectoryPicker;
   $('#rec-here').disabled = $('#rec-batch').disabled = $('#rec-best').disabled = REC.busy;
   $('#rec-card').checked = !!P.rec.card;
@@ -1694,7 +1707,7 @@ async function recordHere() {
     const o = recOpts(), sc = a.scene, spec = MODE[a.modeId] || MODE[P.modeId];
     let title = sc.place && sc.place.name;
     if (!title) {                                                                           // name the clip after the nearest town, as the batch does
-      recProgress(0, 'Looking up a place name…');
+      recProgress(0, 'Looking up a place name');
       const ll = ol.proj.transform(a.map.getView().getCenter(), sc.code, 'EPSG:4326'), nm = await nameNear(ll[0], ll[1]);
       title = (nm && nm.name) || sc.label || sceneCountry(sc) || 'Sentinel-2';
     }
@@ -1704,14 +1717,14 @@ async function recordHere() {
     catch (e) { recProgress(0, 'Could not plan the clip: ' + e.message); return; }
     const name = 'sentinel-flyover-' + slug(title) + '-' + slug(spec.name) + '-' + job.date + '-' + Date.now().toString(36).slice(-4) + ext;
     job.file = name;
-    recProgress(0, 'Starting…');
+    recProgress(0, 'Starting');
     try {
       const res = await renderClip(job, recProgress);
       if (!res) { recProgress(0, 'Stopped. Nothing was saved.'); return; }
       const c = job.plan.pos, E = sc.extent;
       const ll = ol.proj.transform([E[0] + (c[0] + job.plan.hw) * o.r, E[3] - (c[1] + job.plan.hh) * o.r], sc.code, 'EPSG:4326');
       if (REC.dir) await writeFile(name.replace(/\.\w+$/, '.txt'), new Blob([captionText(job, sc.place, ll, res)], { type: 'text/plain' }));
-      recProgress(1, (REC.dir ? 'Saved ' + name + ' to ' + REC.dir.name : 'Done: ' + name) + '  ·  ' + fmtDur(res.seconds) + ', ' + fmtMB(res.bytes) + ', ' + res.codec + (res.frames < o.frames ? '  ·  ended early: no more land in reach' : '') + (res.segments.length > 1 ? '  ·  crossed ' + res.segments.length + ' tiles' : ''));
+      recProgress(1, (REC.dir ? 'Saved ' + name + ' to ' + REC.dir.name : 'Saved ' + name) + ', ' + fmtDur(res.seconds) + ', ' + fmtMB(res.bytes) + ', ' + res.codec + (res.frames < o.frames ? ', ended early because no more land was in reach' : '') + (res.segments.length > 1 ? '  ·  crossed ' + res.segments.length + ' tiles' : ''));
       showResult(res, name);
       if (res.codec !== 'H.264' && res.codec !== 'GIF') recLog('This browser could only make ' + res.codec + ' video. It plays in browsers and on YouTube, but X wants H.264: record in Chrome or Edge for posting there.', 'skip');
     } catch (e) { recProgress(0, 'Recording failed: ' + ((e && e.message) || e)); }
@@ -1732,16 +1745,16 @@ async function nameNear(lon, lat) {
     return town ? { name: 'Near ' + town, region: [...new Set([p.county, p.state, p.country])].filter(x => x && x !== town).join(', ') } : null;
   } catch (e) { return null; }
 }
-/* Best clip: a famous place with a nearly cloud-free pass, recorded in the view that suits it. */
+/* Best clip: a listed place with a nearly cloud-free pass, recorded in the view that suits it. */
 async function bestClip() {
   await withRecording(async () => {
     const o = recOpts(), ext = o.gif ? '.gif' : '.mp4';
     $('#rec-log').textContent = '';
     for (let tries = 0; tries < 10 && !REC.stop; tries++) {
-      const place = nextPlace(), line = recLog('Looking at ' + place.name + '…');
+      const place = nextPlace(), line = recLog('Looking at ' + place.name + '');
       recProgress(0, 'Best clip: looking at ' + place.name);
       let passes;
-      try { passes = await findPasses(place.lon, place.lat); } catch (e) { line.textContent = 'Catalog unreachable, retrying…'; await new Promise(res => setTimeout(res, 3000)); continue; }
+      try { passes = await findPasses(place.lon, place.lat); } catch (e) { line.textContent = 'Catalog not reachable, trying again'; await new Promise(res => setTimeout(res, 3000)); continue; }
       const item = passes.find(it => (it.properties['eo:cloud_cover'] || 0) <= CFG.bestCloud && (it.properties['s2:water_percentage'] || 0) < 70);
       if (!item) { line.textContent = 'Skipped ' + place.name + ': no pass under ' + CFG.bestCloud + '% cloud'; line.className = 'skip'; continue; }
       const spec = MODE[place.mode] || MODE.true;
@@ -1752,14 +1765,14 @@ async function bestClip() {
         if (clipCoverage(scene, job.plan) < 0.85) throw new Error('the route runs off the edge of the recorded swath');
         const name = 'sentinel-flyover-' + slug(place.name) + '-' + slug(spec.name) + '-' + job.date + ext;
         job.file = name;
-        line.textContent = 'Recording ' + place.name + '…';
+        line.textContent = 'Recording ' + place.name;
         const res = await renderClip(job, (f, msg) => recProgress(f, place.name + ': ' + msg));
         if (!res) { recProgress(0, 'Stopped. Nothing was saved.'); return; }
         if (REC.dir) {
           await writeFile(name.replace(/\.\w+$/, '.txt'), new Blob([captionText(job, place, [place.lon, place.lat], res)], { type: 'text/plain' }));
           if (res.blob) await writeFile(name, res.blob);
         }
-        recProgress(1, (REC.dir ? 'Saved ' + name + ' to ' + REC.dir.name : 'Done: ' + name) + '  ·  ' + fmtDur(res.seconds) + ', ' + fmtMB(res.bytes) + ', ' + res.codec);
+        recProgress(1, (REC.dir ? 'Saved ' + name + ' to ' + REC.dir.name : 'Saved ' + name) + ', ' + fmtDur(res.seconds) + ', ' + fmtMB(res.bytes) + ', ' + res.codec);
         line.textContent = 'Saved ' + name; line.className = 'ok';
         showResult(res, name);
         return;
@@ -1767,7 +1780,7 @@ async function bestClip() {
         line.textContent = 'Skipped ' + place.name + ': ' + ((err && err.message) || err); line.className = 'skip';
       } finally { if (scene && !slots.some(s => s.scene === scene)) releaseScene(scene); }
     }
-    if (!REC.stop) recProgress(0, 'No clear famous place turned up in ten tries. Try again in a moment.');
+    if (!REC.stop) recProgress(0, 'None of ten listed places had a clear pass. Try again.');
   });
 }
 const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
@@ -1785,10 +1798,10 @@ async function runBatch() {
       let place, lon, lat;
       if (curated) { place = nextPlace(); lon = place.lon; lat = place.lat; }
       else { [lon, lat] = randomLandPoint(); place = { name: null, region: null, mode: null }; }
-      const where = place.name || fmtLL([lon, lat]), line = recLog('Looking at ' + where + '…');
+      const where = place.name || fmtLL([lon, lat]), line = recLog('Looking at ' + where + '');
       recProgress(0, 'Clip ' + (made + 1) + ' of ' + n + ': looking at ' + where);
       let passes;
-      try { passes = await findPasses(lon, lat); } catch (e) { line.textContent = 'Catalog unreachable, retrying…'; await new Promise(res => setTimeout(res, 3000)); continue; }
+      try { passes = await findPasses(lon, lat); } catch (e) { line.textContent = 'Catalog not reachable, trying again'; await new Promise(res => setTimeout(res, 3000)); continue; }
       if (!passes.length) { line.textContent = 'Skipped ' + where + ': no clear pass'; line.className = 'skip'; continue; }
       if (!place.name) { const nm = await nameNear(lon, lat); if (nm) Object.assign(place, nm); }
       const spec = r.view === 'current' ? MODE[P.modeId] : r.view === 'true' ? MODE.true : r.view === 'random' ? composites[Math.floor(Math.random() * composites.length)] : (MODE[place.mode] || MODE[P.modeId]);
@@ -1801,7 +1814,7 @@ async function runBatch() {
         if (cover < 0.85) throw new Error('the route runs off the edge of the recorded swath');
         const base = String(made + 1).padStart(2, '0') + '-' + slug(title) + '-' + slug(spec.name) + '-' + job.date;
         job.file = base + ext;
-        line.textContent = 'Recording ' + where + '…';
+        line.textContent = 'Recording ' + where;
         const res = await renderClip(job, (f, msg) => recProgress(f, 'Clip ' + (made + 1) + ' of ' + n + ', ' + title + ': ' + msg));
         if (!res) break;
         made++;
@@ -1832,7 +1845,7 @@ $('#rec-here').addEventListener('click', recordHere);
 $('#rec-batch').addEventListener('click', runBatch);
 $('#rec-best').addEventListener('click', bestClip);
 $('#rec-card').addEventListener('change', e => { P.rec.card = e.target.checked; save(); });
-$('#rec-stop').addEventListener('click', () => { REC.stop = true; $('#rec-stop').textContent = 'Stopping…'; });
+$('#rec-stop').addEventListener('click', () => { REC.stop = true; $('#rec-stop').textContent = 'Stopping'; });
 $('#rec-folder').addEventListener('click', async () => {
   try { REC.dir = await window.showDirectoryPicker({ id: 'sentinel-clips', mode: 'readwrite' }); } catch (e) { /* cancelled */ }
   renderRec();
@@ -1865,16 +1878,16 @@ function buildPicker() {
   const marks = new ol.source.Vector();
   const m = new ol.Map({
     target: 'pick-map', controls: [new ol.control.Zoom(), new ol.control.ScaleLine({ units: 'metric' })],
-    layers: [new ol.layer.Vector({ source: landSource, style: { 'fill-color': '#22303a', 'stroke-color': 'rgba(231,228,219,.35)', 'stroke-width': 0.7 } }), ...Object.values(bases), labels,
+    layers: [new ol.layer.Vector({ source: landSource, style: { 'fill-color': '#1b2650', 'stroke-color': 'rgba(243,246,255,.35)', 'stroke-width': 0.7 } }), ...Object.values(bases), labels,
       new ol.layer.Vector({ source: marks, style: [
-        { filter: ['==', ['get', 'kind'], 'scene'], style: { 'stroke-color': '#ffb547', 'stroke-width': 1.5, 'fill-color': 'rgba(255,181,71,.1)' } },
+        { filter: ['==', ['get', 'kind'], 'scene'], style: { 'stroke-color': '#4c9dff', 'stroke-width': 2, 'fill-color': 'rgba(76,157,255,.12)' } },
         { filter: ['==', ['get', 'kind'], 'here'], style: { 'stroke-color': '#ffffff', 'stroke-width': 1.5, 'fill-color': 'rgba(255,255,255,.2)' } },
-        { filter: ['==', ['get', 'kind'], 'pick'], style: { 'circle-radius': 7, 'circle-fill-color': '#ffb547', 'circle-stroke-color': '#0c1116', 'circle-stroke-width': 2 } },
+        { filter: ['==', ['get', 'kind'], 'pick'], style: { 'circle-radius': 7, 'circle-fill-color': '#4c9dff', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } },
       ] })],
     view: new ol.View({ center: [0, 2500000], zoom: 2, maxZoom: 18 }),
   });
   const what = h('b', {}), sub = h('small', {}), go = h('button', { type: 'button' }, 'Fly here');
-  const ov = new ol.Overlay({ element: h('div', { class: 'pick-bubble' }, what, sub, go), positioning: 'bottom-center', offset: [0, -14], stopEvent: true });
+  const ov = new ol.Overlay({ element: h('div', { class: 'pick-bubble glass' }, what, sub, go), positioning: 'bottom-center', offset: [0, -14], stopEvent: true });
   m.addOverlay(ov);
   picker = { m, bases, labels, marks, ov, what, sub, chosen: null, base: 'street', showLabels: true };
   m.on('singleclick', e => { const ll = ol.proj.toLonLat(e.coordinate); ll[0] = wrapLon(ll[0]); choosePlace(ll, null); $('#pick-results').hidden = true; });
@@ -1893,15 +1906,15 @@ function setPickBase(base) {
   for (const b of document.querySelectorAll('#pick-base [data-base]')) b.setAttribute('aria-pressed', String(b.dataset.base === base));
   $('#pick-labels').setAttribute('aria-pressed', String(picker.showLabels));
   $('#pick-labels').hidden = base === 'street';
-  $('#pick-credit').innerHTML = 'Click anywhere to choose a spot. ' + PICK_BASES[base].credit +
-    (base !== 'street' && picker.showLabels ? ' Labels: OpenStreetMap and Natural Earth, rendering © EOX.' : '') + ' Search by <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> (OpenStreetMap data). This map is only for picking; it never appears in recordings.';
+  $('#pick-credit').innerHTML = 'Click the map to choose a point. ' + PICK_BASES[base].credit +
+    (base !== 'street' && picker.showLabels ? ' Labels: OpenStreetMap and Natural Earth, rendering © EOX.' : '') + ' Search by <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> (OpenStreetMap data). This map does not appear in recordings.';
 }
 function choosePlace(ll, place) {
   picker.chosen = { ll, place };
   for (const f of picker.marks.getFeatures()) if (f.get('kind') === 'pick') picker.marks.removeFeature(f);
   picker.marks.addFeature(new ol.Feature({ geometry: new ol.geom.Point(ol.proj.fromLonLat(ll)), kind: 'pick' }));
-  picker.what.textContent = place ? place.name : 'This spot';
-  picker.sub.textContent = (place && place.region ? place.region + '  ·  ' : '') + fmtLL(ll);
+  picker.what.textContent = place ? place.name : 'Chosen point';
+  picker.sub.textContent = (place && place.region ? place.region + ', ' : '') + fmtLL(ll);
   picker.ov.setPosition(ol.proj.fromLonLat(ll));
 }
 function openPicker() {
@@ -1930,7 +1943,7 @@ $('#pick-form').addEventListener('submit', async e => {
   const q = $('#pick-q').value.trim(), list = $('#pick-results');
   if (!q) return;
   const note = t => { list.textContent = ''; list.append(h('li', {}, h('small', { style: 'padding:6px 8px;display:block' }, t))); };
-  list.hidden = false; note('Searching…');
+  list.hidden = false; note('Searching');
   let found;
   try { found = await searchPlaces(q); }
   catch (err) { note('Search is not reachable right now (' + err.message + '). You can still click the map.'); return; }
@@ -1942,9 +1955,12 @@ $('#pick-form').addEventListener('submit', async e => {
     const v = picker.m.getView();
     if (f.extent) v.fit(ol.proj.transformExtent([f.extent[0], f.extent[3], f.extent[2], f.extent[1]], 'EPSG:4326', 'EPSG:3857'), { padding: [80, 80, 80, 80], maxZoom: 14, duration: 600 });
     else v.animate({ center: ol.proj.fromLonLat([f.lon, f.lat]), zoom: 12, duration: 600 });
-  } }, f.name, h('small', {}, [f.kind, f.region].filter(Boolean).join('  ·  ')))));
+  } }, f.name, h('small', {}, [f.kind, f.region].filter(Boolean).join(', ')))));
 });
 
+
+// glass that bends what is behind it, where the browser can do it; add ?flat to the address to turn it off
+if (/Chrome\//.test(navigator.userAgent) && !/[?&]flat\b/.test(location.search)) document.body.classList.add('refract');
 
 let idleTimer = 0;
 const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleTimer); idleTimer = setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input[type=text], select')) document.body.classList.add('idle'); }, 3500); };
@@ -1957,7 +1973,7 @@ const start = (location.hash.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
 if (start.length >= 2 && Math.abs(start[0]) <= 82 && Math.abs(start[1]) <= 180) pending = { lat: start[0], lon: start[1] };
 renderControls();
 applyOverlay();
-setStatus('Searching the Sentinel-2 archive…');
+setStatus('Searching the Sentinel-2 archive');
 window.flyover = { CFG, P, REC, slots, next, mini, get act() { return act; }, skipScene, setMode, replan, flyTo, planClip, recOpts, recordHere, runBatch, openRec, bestClip, applyOverlay, openPicker, get picker() { return picker; } };   // debugging handle: inspect state from the browser console
 requestAnimationFrame(tick);
 })();

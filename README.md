@@ -58,7 +58,8 @@ Settings (speed, detail, brightness, view) are remembered in the browser between
 ```
 sentinel-flyover/
 ├── index.html   # page structure: stage, HUD, record panel, place picker
-├── styles.css   # layout and theme
+├── styles.css   # layout and theme (shared look with Sentinel Drop and AVIRIS Flyover)
+├── fonts/       # Jost, self-hosted (SIL Open Font License)
 └── app.js       # everything else
 ```
 
